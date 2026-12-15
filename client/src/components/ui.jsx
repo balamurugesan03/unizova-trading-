@@ -28,10 +28,13 @@ export function Spinner({ size = 16 }) {
 
 export function Switch({ checked, onChange }) {
   return (
-    <label className="switch">
-      <input type="checkbox" checked={!!checked} onChange={(e) => onChange(e.target.checked)} />
-      <span />
-    </label>
+    <span className="switch-wrap">
+      <label className="switch">
+        <input type="checkbox" checked={!!checked} onChange={(e) => onChange(e.target.checked)} />
+        <span />
+      </label>
+      <b className={`switch-state ${checked ? 'on' : 'off'}`}>{checked ? 'ON' : 'OFF'}</b>
+    </span>
   );
 }
 

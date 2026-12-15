@@ -82,6 +82,9 @@ export const BOT_DEFAULTS = {
   smallProfitPct: 0, // 0 = off; otherwise close once the trade is this many % in profit AFTER fees, even before the target
   autoMode: false, // true = beginner Auto mode: the risk profile sets everything and the bot adapts to the market (bot/autoMode.js)
   riskProfile: 'balanced', // Auto mode risk level: safe | balanced | aggressive
+  breakEvenProtect: false, // true = once the trade is +1R in profit (R = entry-to-first-stop distance) the stop moves to entry + fees, so it can no longer close at a loss
+  ownTrail: false, // true = the trailing stop uses the bot's Trailing ATR setting instead of the strategy's own width
+  autoProfitLock: false, // true = no target needed: once the trade is clearly in profit (size read from the market's ATR) the bot locks it and closes when the price gives back part of the best profit
   onlyProfitExit: false, // true = automatic exits only in profit: no stop-loss, candle-close or AI exit at a loss (max loss amount and trade duration still close)
 };
 
@@ -916,11 +919,24 @@ export function positionPatch(bot, last, atr) { // exported for tests
       patch.smart = { ...sm, breakEvenDone: true };
     }
   }
-  // A strategy that defines its own trailing width (rule strategies) uses it; smart positions use the selector's;
-  // others use the bot's setting.
+  // Break-even protection for every bot (smart positions have their own above): once the best price is +1R from
+  // entry, the stop moves to entry + round-trip costs. tighterStop never loosens a stop that already trailed higher.
+  if (bot.breakEvenProtect && !sm && !p.beDone && !p.gridLots && p.qty > 0) {
+    const dir = p.side === 'short' ? -1 : 1;
+    const risk = Math.abs(p.entry - (p.initialStop || 0));
+    const best = dir > 0 ? patch.highest : patch.lowest;
+    if (p.initialStop > 0 && risk > 0 && ((best - p.entry) * dir) / risk >= BE_AT_R) {
+      const costFrac = 2 * exitFeeRate(bot, p) + BE_SLIPPAGE;
+      patch.stopLoss = tighterStop(p, patch.stopLoss ?? p.stopLoss, p.entry * (1 + dir * costFrac));
+      patch.beDone = true;
+    }
+  }
+  // Trailing width: "Use my Trailing ATR" -> the bot's setting; else smart positions use the selector's, rule
+  // strategies their own width, others the bot's setting.
   if (bot.trailingStop && atr > 0) {
     const trailFn = p.side === 'short' ? trailStopShort : trailStop;
-    Object.assign(patch, trailFn({ ...p, ...patch }, last, sm?.trailAtr ?? getStrategy(bot.strategy)?.trail ?? bot.trailAtr, atr));
+    const width = bot.ownTrail && Number(bot.trailAtr) > 0 ? Number(bot.trailAtr) : sm?.trailAtr ?? getStrategy(bot.strategy)?.trail ?? bot.trailAtr;
+    Object.assign(patch, trailFn({ ...p, ...patch }, last, width, atr));
   }
   const changed = Object.keys(patch).some((k) => patch[k] !== p[k]);
   return changed ? patch : null;
@@ -952,12 +968,15 @@ export function exitDue(bot, px) { // exported for tests
   const smallPct = Number(bot.smallProfitPct) || 0;
   const netPct = pos.cost ? (net / pos.cost) * 100 : 0;
   if (smallPct > 0 && net > 0 && netPct >= smallPct) return `Small profit taken (net ${signed(net)}, ${signed(netPct)}% after fees)`;
+  // Auto profit lock: no target needed. Closes when the trade gives back part of its best profit.
+  const lock = autoLockExit(bot, pos, net);
+  if (lock) return lock;
   // 2. Stop loss: the fixed max loss always applies (even with "Close only in profit"); the price / trailing stop
   // respects "Close only in profit".
   if (slUsd > 0 && net <= -slUsd) return `Max loss ${slUsd} reached (net ${signed(net)})`;
   // The stop-loss % the user set always applies, like the max loss amount (also with "Close only in profit").
   if (slPct > 0 && net < 0 && net <= -pctAmount(pos, slPct)) return `Stop-loss -${slPct}% reached (net ${signed(net)} on a ${pos.cost.toFixed(2)} trade)`;
-  if (pos.stopLoss > 0 && !holdAtLoss(bot, px) && (short ? px >= pos.stopLoss : px <= pos.stopLoss)) return bot.onlyProfitExit ? 'Trailing stop (profit locked)' : 'Stop-loss hit';
+  if (pos.stopLoss > 0 && !holdAtLoss(bot, px) && (short ? px >= pos.stopLoss : px <= pos.stopLoss)) return bot.onlyProfitExit ? 'Trailing stop (profit locked)' : pos.beDone && (short ? pos.stopLoss <= pos.entry : pos.stopLoss >= pos.entry) ? 'Break-even / trailing stop (no loss)' : 'Stop-loss hit';
   // Futures: exit a day before the contract expires; the next entry uses the new front month.
   if (pos.contractExpiry && Date.now() > pos.contractExpiry - 86400e3) return 'Futures contract expiry (rolled out)';
   // 3. Trade duration = the maximum holding time: if take-profit / stop-loss did not end the trade first, it is
@@ -967,6 +986,35 @@ export function exitDue(bot, px) { // exported for tests
     return `Trade duration ${durationText(Number(bot.maxHoldMin))} expired${net < 0 ? ` (closed at a loss, net ${signed(net)})` : ` (net ${signed(net)})`}`;
   }
   return null;
+}
+
+// Break-even protection: trigger distance in R, and slippage allowance (both sides) on top of the fees.
+const BE_AT_R = 1;
+const BE_SLIPPAGE = 0.001;
+
+// ---- Auto profit lock ----
+// Arms as soon as the best net profit (after fees) reaches LOCK_MIN_PCT of the trade amount - any real profit, no
+// user setting and no ATR scaling (the user wants every profit taken, however small). LOCK_MIN_PCT only keeps a
+// few cents of rounding noise from arming it. Once armed it closes when the net profit falls back to
+// (1 - LOCK_GIVEBACK) of the best profit.
+const LOCK_MIN_PCT = 0.05;
+const LOCK_GIVEBACK = 0.35;
+export function autoLockLevels(bot, pos) { // exported for tests
+  if (!bot.autoProfitLock || !(pos.qty > 0) || !(pos.cost > 0) || pos.gridLots) return null;
+  const short = pos.side === 'short';
+  const peakPx = short ? pos.lowest : pos.highest;
+  if (!(peakPx > 0)) return null;
+  const peakNet = netPnl(bot, pos, peakPx);
+  const armPct = LOCK_MIN_PCT;
+  const peakPct = (peakNet / pos.cost) * 100;
+  return { armed: peakPct >= armPct, armPct, peakNet, peakPct, keep: peakNet * (1 - LOCK_GIVEBACK) };
+}
+function autoLockExit(bot, pos, net) {
+  const l = autoLockLevels(bot, pos);
+  if (!l?.armed || net > l.keep) return null;
+  // Price jumped past the lock into a loss between two quotes: still close, unless "Close only in profit" holds it.
+  if (net <= 0 && bot.onlyProfitExit) return null;
+  return `Auto profit lock: best ${signed(l.peakNet)} (${signed(l.peakPct)}%), gave back ${Math.round(LOCK_GIVEBACK * 100)}% - closed at net ${signed(net)}`;
 }
 
 // true when the bot has a trade duration (max holding time) and the trade has been open at least that long.

@@ -196,7 +196,7 @@ r.post('/strategies/benchmark', wrap(async (req, res) => {
 }));
 
 // ---------- Bots ----------
-const BOT_FIELDS = ['name', 'exchange', 'symbol', 'interval', 'strategy', 'mode', 'useClaude', 'allowShort', 'threshold', 'riskPct', 'maxPositionPct', 'trailingStop', 'trailAtr', 'dailyLossLimitPct', 'dcaEvery', 'dcaTranchePct', 'dcaMaxTranches', 'dcaTakeProfitPct', 'leverage', 'maxHoldMin', 'forceTrade', 'stopAfterTrade', 'takeProfitPct', 'stopLossPct', 'onlyProfitExit', 'tradeAmount', 'tradePct', 'takeProfitUsd', 'stopLossUsd', 'alternate', 'autoMode', 'riskProfile', 'smallProfitPct'];
+const BOT_FIELDS = ['name', 'exchange', 'symbol', 'interval', 'strategy', 'mode', 'useClaude', 'allowShort', 'threshold', 'riskPct', 'maxPositionPct', 'trailingStop', 'trailAtr', 'dailyLossLimitPct', 'dcaEvery', 'dcaTranchePct', 'dcaMaxTranches', 'dcaTakeProfitPct', 'leverage', 'maxHoldMin', 'forceTrade', 'stopAfterTrade', 'takeProfitPct', 'stopLossPct', 'onlyProfitExit', 'tradeAmount', 'tradePct', 'takeProfitUsd', 'stopLossUsd', 'alternate', 'autoMode', 'riskProfile', 'smallProfitPct', 'autoProfitLock', 'breakEvenProtect', 'ownTrail'];
 // Alternating BUY/SELL needs an exchange that can sell first (shorts) and a long/short strategy (not DCA or Grid).
 // Switching it on starts a new sequence at BUY; the sequence then continues from the bot's own trades (lastSide).
 function applyAlternate(bot, patch) {
@@ -237,6 +237,9 @@ const pickBot = (body, user) => {
   if (out.onlyProfitExit !== undefined) out.onlyProfitExit = Boolean(out.onlyProfitExit);
   if (out.alternate !== undefined) out.alternate = Boolean(out.alternate);
   if (out.autoMode !== undefined) out.autoMode = Boolean(out.autoMode);
+  if (out.autoProfitLock !== undefined) out.autoProfitLock = Boolean(out.autoProfitLock);
+  if (out.breakEvenProtect !== undefined) out.breakEvenProtect = Boolean(out.breakEvenProtect);
+  if (out.ownTrail !== undefined) out.ownTrail = Boolean(out.ownTrail);
   if (out.riskProfile !== undefined && !RISK_PROFILES[out.riskProfile]) throw bad('Risk level must be safe, balanced or aggressive');
   if (out.allowShort !== undefined) {
     out.allowShort = Boolean(out.allowShort);

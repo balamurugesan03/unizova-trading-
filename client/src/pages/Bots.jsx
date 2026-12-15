@@ -10,7 +10,7 @@ import { fmtPrice, fmtMoney, fmtPct, fmtQty, ago, tone, baseOf, quoteOf, FX_PAIR
 const DEFAULTS = {
   // EMA Trend on 4h was the only strategy profitable on train, validation and out-of-sample data (2020-2026).
   name: '', autoStart: true, symbol: 'BTCUSDT', interval: '4h', strategy: 'ema_trend', mode: 'paper', useClaude: false,
-  threshold: 30, riskPct: 1, maxPositionPct: 25, maxHoldMin: 0, forceTrade: false, stopAfterTrade: false, takeProfitPct: 0, stopLossPct: 0, onlyProfitExit: false, tradeAmount: 0, tradePct: 0, takeProfitUsd: 0, stopLossUsd: 0, trailingStop: true, trailAtr: 2.5, dailyLossLimitPct: 5,
+  threshold: 30, riskPct: 1, maxPositionPct: 25, maxHoldMin: 0, forceTrade: false, stopAfterTrade: false, takeProfitPct: 0, stopLossPct: 0, onlyProfitExit: false, autoProfitLock: false, breakEvenProtect: false, ownTrail: false, tradeAmount: 0, tradePct: 0, takeProfitUsd: 0, stopLossUsd: 0, trailingStop: true, trailAtr: 2.5, dailyLossLimitPct: 5,
   dcaEvery: 24, dcaTranchePct: 5, dcaMaxTranches: 6, dcaTakeProfitPct: 4, riskProfile: 'balanced',
 };
 
@@ -229,6 +229,20 @@ function BotForm({ initial, onClose, onSaved }) {
                 </div>
                 <Switch checked={Boolean(f.onlyProfitExit)} onChange={set('onlyProfitExit')} />
               </div>
+              <div className="row between card" style={{ padding: 12 }}>
+                <div>
+                  <div className="row bold small" style={{ gap: 6 }}>Auto profit lock</div>
+                  <div className="tiny muted">No profit target or setting needed: any profit is taken, small or large. As soon as the trade is in profit after fees, the bot keeps 65% of the best profit and closes as soon as the price falls back below it, even in the middle of a candle. Example: best profit +$3 → it closes at about +$1.95. Checked every 2 seconds.</div>
+                </div>
+                <Switch checked={Boolean(f.autoProfitLock)} onChange={set('autoProfitLock')} />
+              </div>
+              <div className="row between card" style={{ padding: 12 }}>
+                <div>
+                  <div className="row bold small" style={{ gap: 6 }}>Break-even protection</div>
+                  <div className="tiny muted">Once the trade's profit equals its starting risk (1R: the distance from entry to the first stop-loss), the stop moves to entry + fees. From then on that trade cannot close at a loss, unless the price gaps past the stop.</div>
+                </div>
+                <Switch checked={Boolean(f.breakEvenProtect)} onChange={set('breakEvenProtect')} />
+              </div>
               {exInfo?.canShort && (
                 <div className="row between card" style={{ padding: 12 }}>
                   <div>
@@ -256,6 +270,7 @@ function BotForm({ initial, onClose, onSaved }) {
                 <Field label="Daily loss limit %" hint="Stops new entries"><input className="input mono" type="number" value={f.dailyLossLimitPct} onChange={set('dailyLossLimitPct')} /></Field>
                 <Field label="Trailing ATR ×" hint="Trailing stop distance"><input className="input mono" type="number" step="0.1" value={f.trailAtr} onChange={set('trailAtr')} /></Field>
                 <Field label="Trailing stop"><div style={{ paddingTop: 6 }}><Switch checked={f.trailingStop} onChange={set('trailingStop')} /></div></Field>
+                <Field label="Use my Trailing ATR" hint={f.ownTrail ? `Trailing stop uses ${f.trailAtr} × ATR` : "Off = the strategy's own width (e.g. EMA Trend 3.5×)"}><div style={{ paddingTop: 6 }}><Switch checked={Boolean(f.ownTrail)} onChange={set('ownTrail')} /></div></Field>
                 <Field label="Trade amount" hint="Fixed size per trade, e.g. 100 · 0 = auto"><input className="input mono" type="number" min="0" step="1" value={f.tradeAmount ?? 0} onChange={set('tradeAmount')} /></Field>
                 <Field label="Trade size % of capital" hint={Number(f.tradeAmount) > 0 ? 'Not used: the fixed trade amount is set' : 'Each trade uses N% of your capital, e.g. 20 · 0 = auto'}><input className="input mono" type="number" min="0" max="100" step="1" value={f.tradePct ?? 0} onChange={set('tradePct')} /></Field>
                 <Field label="Profit target (amount)" hint="Close at +N profit, e.g. 10 · 0 = off"><input className="input mono" type="number" min="0" step="0.1" value={f.takeProfitUsd ?? 0} onChange={set('takeProfitUsd')} /></Field>
@@ -333,6 +348,7 @@ function BotCard({ bot, price, live, onChange, onSelect, selected }) {
           {bot.useClaude && <span className="badge ai"><Sparkles size={11} /> Claude</span>}
           {bot.allowShort && <span className="badge short">Shorts on</span>}
           {bot.onlyProfitExit && <span className="badge" style={{ color: 'var(--warn)' }} title="Closes automatically only in profit - no stop-loss">💰 Profit-only exit</span>}
+          {bot.autoProfitLock && <span className="badge up" title="Locks profit automatically and closes when the price gives back part of it">🔒 Auto profit lock</span>}
           {bot.stopAfterTrade && <span className="badge" title="Stops after its trade closes">⏹ One trade</span>}
           {bot.alternate && <span className="badge" title="Alternating BUY / SELL">⇄ Next: {pos ? (short ? 'BUY' : 'SELL') : bot.lastSide === 'long' ? 'SELL' : 'BUY'}</span>}
           {bot.forceTrade && <span className="badge" style={{ color: 'var(--warn)' }} title="Buys and sells every candle">⚡ Every {bot.interval}</span>}
