@@ -193,6 +193,7 @@ export const db = {
   get payments() { return store.collection('payments'); },
   get plans() { return store.collection('plans'); },
   get subscriptions() { return store.collection('subscriptions'); },
+  get paymentProofs() { return store.collection('paymentProofs'); }, // payment screenshots of upgrade requests
   get customStrategies() { return store.collection('customStrategies'); },
   get listings() { return store.collection('listings'); },
   get copyLinks() { return store.collection('copyLinks'); },

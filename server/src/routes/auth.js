@@ -8,6 +8,7 @@ import { audit, notify, testTelegram, sendTelegram } from '../notify.js';
 import { EXCHANGES, listExchanges } from '../exchange/index.js';
 import { config } from '../config.js';
 import { planFor, FEATURES } from '../billing/plans.js';
+import { getUpi, needsUpiPayment, cleanImage, cleanUtr } from '../billing/upi.js';
 
 const r = Router();
 const wrap = (fn) => (req, res) => fn(req, res).catch((err) => res.status(err.status || 500).json({ error: err.message, code: err.code }));
@@ -315,18 +316,37 @@ r.get('/account/subscription', wrap(async (req, res) => {
   });
 }));
 
+// Where to pay for a plan. required = false means no UPI payment is set up for it (plain request, as before).
+r.get('/account/subscription/payment/:planId', wrap(async (req, res) => {
+  const plan = await db.plans.findOne({ _id: req.params.planId });
+  if (!plan || !plan.active) throw bad('Plan not found', 404);
+  const upi = await getUpi();
+  res.json(needsUpiPayment(plan, upi) ? { required: true, amount: plan.price, ...upi } : { required: false });
+}));
+
 r.post('/account/subscription/request', wrap(async (req, res) => {
   const plan = await db.plans.findOne({ _id: String(req.body?.planId || '') });
   if (!plan || !plan.active) throw bad('Plan not found', 404);
   if (await db.subscriptions.findOne({ userId: req.user._id, status: 'pending' })) throw bad('You already have a pending request - wait for it or cancel it');
-  const sub = await db.subscriptions.insert({ userId: req.user._id, planId: plan._id, planName: plan.name, status: 'pending', amount: plan.price, currency: plan.currency, note: String(req.body?.note || '').slice(0, 300), requestedAt: Date.now() });
-  await audit(req.user._id, 'subscription.request', { plan: plan.name }, req);
+  const extra = {};
+  if (needsUpiPayment(plan, await getUpi())) {
+    if (!req.body?.screenshot) throw bad('Upload the payment screenshot');
+    const image = cleanImage(req.body.screenshot);
+    extra.utr = cleanUtr(req.body.utr);
+    extra.method = 'upi';
+    extra.proofId = (await db.paymentProofs.insert({ userId: req.user._id, image }))._id;
+  }
+  const sub = await db.subscriptions.insert({ userId: req.user._id, planId: plan._id, planName: plan.name, status: 'pending', amount: plan.price, currency: plan.currency, note: String(req.body?.note || '').slice(0, 300), requestedAt: Date.now(), ...extra });
+  await audit(req.user._id, 'subscription.request', { plan: plan.name, utr: extra.utr }, req);
   res.json(sub);
 }));
 
 r.delete('/account/subscription/request', wrap(async (req, res) => {
   const p = await db.subscriptions.findOne({ userId: req.user._id, status: 'pending' });
-  if (p) await db.subscriptions.update(p._id, { status: 'withdrawn' });
+  if (p) {
+    if (p.proofId) await db.paymentProofs.remove(p.proofId);
+    await db.subscriptions.update(p._id, { status: 'withdrawn', proofId: null });
+  }
   res.json({ ok: true });
 }));
 

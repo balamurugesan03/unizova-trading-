@@ -6,6 +6,7 @@ import { BASE } from '../lib/base.js';
 import { useApp } from '../lib/AppContext.jsx';
 import { usePoll } from '../lib/hooks.js';
 import { Field, Spinner, Switch, Empty, Tabs } from '../components/ui.jsx';
+import BuyPlan from '../components/BuyPlan.jsx';
 import { fmtTime, ago } from '../lib/format.js';
 
 function Profile() {
@@ -266,13 +267,13 @@ const planPrice = (p) => (p.price ? `${p.currency === 'INR' ? '₹' : p.currency
 
 function Subscription() {
   const { toast } = useApp();
-  const [s, , reload] = usePoll('/account/subscription');
+  const [s, , reload] = usePoll('/account/subscription', 30000); // shows an approval without a page reload
+  const [buying, setBuying] = useState(null);
   if (!s) return <div className="empty"><Spinner /></div>;
-  const request = async (p) => {
-    if (!confirm(`Request an upgrade to ${p.name} (${planPrice(p)})? The admin activates it once payment is confirmed.`)) return;
-    try { await api.post('/account/subscription/request', { planId: p._id }); toast('Request sent - you will be notified when it is approved'); reload(); } catch (e) { toast(e.message, 'err'); }
+  const withdraw = async () => {
+    if (s.pending?.proofId && !confirm('Withdraw this request? Your payment screenshot will be deleted. If you have already paid, wait for approval instead.')) return;
+    try { await api.del('/account/subscription/request'); toast('Request withdrawn'); reload(); } catch (e) { toast(e.message, 'err'); }
   };
-  const withdraw = async () => { try { await api.del('/account/subscription/request'); toast('Request withdrawn'); reload(); } catch (e) { toast(e.message, 'err'); } };
   return (
     <>
       <div className="card col" style={{ gap: 10, marginBottom: 18 }}>
@@ -287,7 +288,7 @@ function Subscription() {
           : <div className="small muted">Bots used: {s.usage.bots} / {s.plan?.features?.maxBots ?? 0}</div>}
         {s.pending && (
           <div className="alert info small row between">
-            <span>Upgrade to <b>{s.pending.planName}</b> requested - waiting for admin approval.</span>
+            <span>{s.pending.proofId ? <>Payment for <b>{s.pending.planName}</b> submitted</> : <>Upgrade to <b>{s.pending.planName}</b> requested</>} - waiting for admin approval.</span>
             <button className="btn small" onClick={withdraw}>Withdraw</button>
           </div>
         )}
@@ -303,11 +304,12 @@ function Subscription() {
               <div className="kv">
                 {Object.entries(s.features).map(([k, f]) => [<span key={`${k}l`}>{f.label}</span>, <span key={`${k}v`}>{f.type === 'number' ? p.features?.[k] ?? 0 : p.features?.[k] ? '✓' : '—'}</span>])}
               </div>
-              {!current && !s.exempt && p.price > 0 && <button className="btn primary" style={{ marginTop: 'auto' }} disabled={Boolean(s.pending)} onClick={() => request(p)}>Request {p.name}</button>}
+              {!current && !s.exempt && p.price > 0 && <button className="btn primary" style={{ marginTop: 'auto' }} disabled={Boolean(s.pending)} onClick={() => setBuying(p)}>Buy {p.name}</button>}
             </div>
           );
         })}
       </div>
+      {buying && <BuyPlan plan={buying} priceLabel={planPrice(buying)} toast={toast} onClose={() => setBuying(null)} onDone={() => { setBuying(null); reload(); }} />}
     </>
   );
 }

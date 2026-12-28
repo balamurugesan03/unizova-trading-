@@ -8,6 +8,7 @@ import { requireSuperAdmin, publicUser, invalidateUser, SUPERADMIN_SCOPE } from 
 import { stopBot } from '../bot/engine.js';
 import { audit, notify } from '../notify.js';
 import { FEATURES, INTERVAL_DAYS, cleanFeatures, planFor, grantSubscription, activeSubscription } from '../billing/plans.js';
+import { getUpi, saveUpi } from '../billing/upi.js';
 
 const r = Router();
 const wrap = (fn) => (req, res) => fn(req, res).catch((err) => res.status(err.status || 500).json({ error: err.message }));
@@ -226,12 +227,28 @@ r.post('/superadmin/users/:id/subscription/cancel', wrap(async (req, res) => {
   res.json({ ok: true });
 }));
 
+// ---- UPI details customers pay to ----
+r.get('/superadmin/upi', wrap(async (_req, res) => res.json(await getUpi())));
+
+r.put('/superadmin/upi', wrap(async (req, res) => {
+  const upi = await saveUpi(req.body || {});
+  await audit(req.user._id, 'superadmin.upi_update', { upiId: upi.upiId, payeeName: upi.payeeName, qrImage: Boolean(upi.qrImage) }, req);
+  res.json(upi);
+}));
+
 // ---- Subscriptions & upgrade requests ----
 r.get('/superadmin/subscriptions', wrap(async (req, res) => {
   const [subs, users] = await Promise.all([db.subscriptions.find(req.query.status ? { status: String(req.query.status) } : {}, { sort: { createdAt: -1 }, limit: 500 }), db.users.find({})]);
   const email = Object.fromEntries(users.map((u) => [u._id, u.email]));
   const now = Date.now();
   res.json(subs.map((s) => ({ ...s, email: email[s.userId], status: ['active', 'trial'].includes(s.status) && s.endAt && s.endAt < now ? 'expired' : s.status })));
+}));
+
+r.get('/superadmin/subscriptions/:id/screenshot', wrap(async (req, res) => {
+  const s = await db.subscriptions.findOne({ _id: req.params.id });
+  const proof = s?.proofId && (await db.paymentProofs.findOne({ _id: s.proofId }));
+  if (!proof) throw bad('No screenshot for this request', 404);
+  res.json({ image: proof.image });
 }));
 
 r.post('/superadmin/subscriptions/:id/approve', wrap(async (req, res) => {
@@ -241,7 +258,7 @@ r.post('/superadmin/subscriptions/:id/approve', wrap(async (req, res) => {
   if (!plan) throw bad('That plan no longer exists');
   const amount = req.body?.amount !== undefined ? Math.max(0, Number(req.body.amount) || 0) : s.amount || 0;
   await db.subscriptions.update(s._id, { status: 'approved', resolvedAt: Date.now() });
-  const sub = await grantSubscription({ userId: s.userId, plan, amount, note: String(req.body?.note || s.note || '').slice(0, 300), method: String(req.body?.method || 'manual'), by: req.user._id });
+  const sub = await grantSubscription({ userId: s.userId, plan, amount, note: String(req.body?.note || s.note || (s.utr ? `Txn ID ${s.utr}` : '')).slice(0, 300), method: String(req.body?.method || s.method || 'manual'), by: req.user._id });
   await audit(req.user._id, 'superadmin.request_approve', { userId: s.userId, plan: plan.name, amount }, req);
   notify(s.userId, { type: 'info', title: `Upgrade approved: ${plan.name}`, body: `Valid until ${new Date(sub.endAt).toDateString()}`, important: true });
   res.json(sub);

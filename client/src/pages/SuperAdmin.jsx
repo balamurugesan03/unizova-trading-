@@ -1,10 +1,11 @@
 // Super Admin panel at /superadmin: separate login and session from the trading app.
 // Manages subscription plans, users' subscriptions, upgrade requests, payments and the platform audit log.
 import { useEffect, useRef, useState, useCallback } from 'react';
-import { ShieldCheck, Crown, Users, CreditCard, Inbox, Receipt, ScrollText, KeyRound, LogOut, Plus, Pencil, Trash2, Star, CheckCircle2, AlertTriangle, IndianRupee, UserCheck } from 'lucide-react';
+import { ShieldCheck, Crown, Users, CreditCard, Inbox, Receipt, ScrollText, KeyRound, LogOut, Plus, Pencil, Trash2, Star, CheckCircle2, AlertTriangle, IndianRupee, UserCheck, QrCode, Upload, Image as ImageIcon } from 'lucide-react';
 import { saApi, setSaToken, getSaToken, saEvents, useSa } from '../lib/saApi.js';
 import { Field, Spinner, Switch, Empty, Tabs } from '../components/ui.jsx';
 import { fmtTime } from '../lib/format.js';
+import { fileToImage } from '../lib/image.js';
 import { BASE } from '../lib/base.js';
 import BrandScene3D from '../components/BrandScene3D.jsx';
 import BrandLogo from '../components/BrandLogo.jsx';
@@ -273,10 +274,73 @@ function UsersTab({ toast }) {
   );
 }
 
+function UpiTab({ toast }) {
+  const [saved] = useSa('/upi');
+  const [f, setF] = useState(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { if (saved) setF(saved); }, [saved]);
+  if (!f) return <div className="empty"><Spinner /></div>;
+  const set = (k) => (e) => setF((s) => ({ ...s, [k]: e.target.value }));
+  const pick = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    try { const qrImage = await fileToImage(file); setF((s) => ({ ...s, qrImage })); } catch (ex) { toast(ex.message, 'err'); }
+  };
+  const save = async () => {
+    setBusy(true);
+    try { setF(await saApi.put('/upi', f)); toast('UPI details saved'); } catch (e) { toast(e.message, 'err'); }
+    setBusy(false);
+  };
+  return (
+    <div className="card col" style={{ gap: 12, maxWidth: 520 }}>
+      <div className="card-title"><QrCode size={14} /> UPI payment details</div>
+      <div className="small muted">Customers see this when they buy a plan priced in INR. Leave both the UPI ID and the QR empty to turn UPI payment off.</div>
+      <Field label="UPI ID"><input className="input mono" value={f.upiId} onChange={set('upiId')} placeholder="name@bank" autoCapitalize="none" spellCheck={false} /></Field>
+      <Field label="Name shown to customers"><input className="input" value={f.payeeName} onChange={set('payeeName')} maxLength={60} /></Field>
+      <Field label="QR image (optional)" hint="Without an image, a QR with the plan amount filled in is made from the UPI ID. If you upload one, make sure it is for the same UPI ID.">
+        {f.qrImage && <img src={f.qrImage} alt="UPI QR code" style={{ width: 200, maxHeight: 300, objectFit: 'contain', background: '#fff', borderRadius: 12 }} />}
+        <div className="row" style={{ gap: 8 }}>
+          <label className="btn small" style={{ cursor: 'pointer' }}><Upload size={13} /> {f.qrImage ? 'Change QR' : 'Upload QR'}<input type="file" accept="image/*" onChange={pick} style={{ display: 'none' }} /></label>
+          {f.qrImage && <button className="btn small ghost" onClick={() => setF((s) => ({ ...s, qrImage: null }))}><Trash2 size={13} /> Remove</button>}
+        </div>
+      </Field>
+      <Field label="Instructions (optional)"><textarea className="input" rows={3} value={f.instructions} onChange={set('instructions')} maxLength={500} /></Field>
+      <button className="btn primary" style={{ alignSelf: 'flex-start' }} onClick={save} disabled={busy}>{busy && <Spinner />}Save</button>
+    </div>
+  );
+}
+
+function Screenshot({ sub, onClose, onApprove, onReject }) {
+  const [image, setImage] = useState(null);
+  const [err, setErr] = useState('');
+  useEffect(() => { saApi.get(`/subscriptions/${sub._id}/screenshot`).then((r) => setImage(r.image)).catch((e) => setErr(e.message)); }, [sub._id]);
+  return (
+    <div className="modal-bg" onClick={onClose}>
+      <div className="modal col" role="dialog" aria-modal="true" aria-label="Payment screenshot" style={{ gap: 12 }} onClick={(e) => e.stopPropagation()}>
+        <div className="bold" style={{ fontSize: 17 }}>{sub.email} — {sub.planName}, {money(sub.amount, sub.currency)}</div>
+        {sub.utr && <div className="small">Transaction ID: <span className="mono">{sub.utr}</span></div>}
+        {err ? <div className="alert error">{err}</div> : image ? <img src={image} alt="Payment screenshot" style={{ maxWidth: '100%', alignSelf: 'center', borderRadius: 10 }} /> : <Spinner />}
+        {sub.status === 'pending' && <div className="small muted">Screenshots can be edited. Check the money reached your account before approving.</div>}
+        <div className="row" style={{ gap: 8, justifyContent: 'flex-end' }}>
+          <button className="btn ghost" onClick={onClose}>Close</button>
+          {sub.status === 'pending' && <><button className="btn" onClick={onReject}>Reject</button><button className="btn primary" onClick={onApprove}>Approve</button></>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function Requests({ toast }) {
+  const [viewing, setViewing] = useState(null);
   const [scope, setScope] = useState('pending');
   const [rows, reload] = useSa(scope === 'pending' ? '/subscriptions?status=pending' : '/subscriptions', 30000);
-  const act = async (fn, msg) => { try { await fn(); toast(msg); reload(); } catch (e) { toast(e.message, 'err'); } };
+  const act = async (fn, msg) => { try { await fn(); toast(msg); setViewing(null); reload(); } catch (e) { toast(e.message, 'err'); } };
+  const approve = (s) => {
+    const amount = prompt(`Amount received from ${s.email} (${s.currency || 'INR'})`, String(s.amount ?? 0));
+    if (amount !== null) act(() => saApi.post(`/subscriptions/${s._id}/approve`, { amount: Number(amount) || 0 }), 'Approved - plan activated');
+  };
+  const reject = (s) => { const reason = prompt('Reason (shown to the user)', ''); if (reason !== null) act(() => saApi.post(`/subscriptions/${s._id}/reject`, { reason }), 'Request rejected'); };
   return (
     <div className="card">
       <div className="card-head">
@@ -285,7 +349,7 @@ function Requests({ toast }) {
       </div>
       {!rows ? <Spinner /> : rows.length ? (
         <div className="table-wrap"><table>
-          <thead><tr><th>Date</th><th>User</th><th>Plan</th><th>Status</th><th>Period</th><th className="num">Amount</th><th>Note</th><th /></tr></thead>
+          <thead><tr><th>Date</th><th>User</th><th>Plan</th><th>Status</th><th>Period</th><th className="num">Amount</th><th>Payment</th><th>Note</th><th /></tr></thead>
           <tbody>{rows.map((s) => (
             <tr key={s._id}>
               <td className="small muted">{fmtTime(s.requestedAt || s.createdAt)}</td>
@@ -294,18 +358,17 @@ function Requests({ toast }) {
               <td><span className={`badge ${STATUS_TONE[s.status] || 'flat'}`}>{s.status}</span></td>
               <td className="small">{s.startAt ? `${date(s.startAt)} → ${date(s.endAt)}` : '—'}</td>
               <td className="num">{money(s.amount, s.currency)}</td>
+              <td className="small">{s.proofId ? <button className="btn small" onClick={() => setViewing(s)}><ImageIcon size={13} /> Screenshot</button> : '—'}{s.utr && <div className="tiny mono dim">{s.utr}</div>}</td>
               <td className="small muted">{s.rejectReason || s.note || ''}</td>
               <td>{s.status === 'pending' && <div className="row" style={{ gap: 6, justifyContent: 'flex-end' }}>
-                <button className="btn small primary" onClick={() => {
-                  const amount = prompt(`Amount received from ${s.email} (${s.currency || 'INR'})`, String(s.amount ?? 0));
-                  if (amount !== null) act(() => saApi.post(`/subscriptions/${s._id}/approve`, { amount: Number(amount) || 0 }), 'Approved - plan activated');
-                }}>Approve</button>
-                <button className="btn small" onClick={() => { const reason = prompt('Reason (shown to the user)', ''); if (reason !== null) act(() => saApi.post(`/subscriptions/${s._id}/reject`, { reason }), 'Request rejected'); }}>Reject</button>
+                <button className="btn small primary" onClick={() => approve(s)}>Approve</button>
+                <button className="btn small" onClick={() => reject(s)}>Reject</button>
               </div>}</td>
             </tr>
           ))}</tbody>
         </table></div>
       ) : <Empty title={scope === 'pending' ? 'No pending requests' : 'No subscriptions yet'} />}
+      {viewing && <Screenshot sub={viewing} onClose={() => setViewing(null)} onApprove={() => approve(viewing)} onReject={() => reject(viewing)} />}
     </div>
   );
 }
@@ -363,12 +426,13 @@ function Panel({ toast }) {
       </div>
       <Tabs value={tab} onChange={setTab} tabs={[
         { value: 'overview', label: 'Overview', icon: Crown }, { value: 'plans', label: 'Plans', icon: CreditCard }, { value: 'users', label: 'Users & subscriptions', icon: Users },
-        { value: 'requests', label: 'Requests', icon: Inbox }, { value: 'payments', label: 'Payments', icon: Receipt }, { value: 'audit', label: 'Audit log', icon: ScrollText }, { value: 'account', label: 'Account', icon: KeyRound },
+        { value: 'requests', label: 'Requests', icon: Inbox }, { value: 'upi', label: 'UPI', icon: QrCode }, { value: 'payments', label: 'Payments', icon: Receipt }, { value: 'audit', label: 'Audit log', icon: ScrollText }, { value: 'account', label: 'Account', icon: KeyRound },
       ]} />
       {tab === 'overview' && <Overview />}
       {tab === 'plans' && <Plans toast={toast} />}
       {tab === 'users' && <UsersTab toast={toast} />}
       {tab === 'requests' && <Requests toast={toast} />}
+      {tab === 'upi' && <UpiTab toast={toast} />}
       {tab === 'payments' && <SimpleList url="/payments" title="Payments" icon={Receipt} cols={[
         ['Date', (p) => fmtTime(p.time), 'small muted'], ['User', (p) => p.email || '—', 'small'], ['Plan', (p) => p.planName, 'small bold'],
         ['Method', (p) => p.method, 'small'], ['Amount', (p) => money(p.amount, p.currency), 'num'], ['Note', (p) => p.note || '', 'small muted'],
