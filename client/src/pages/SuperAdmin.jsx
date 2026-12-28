@@ -1,10 +1,18 @@
 // Super Admin panel at /superadmin: separate login and session from the trading app.
 // Manages subscription plans, users' subscriptions, upgrade requests, payments and the platform audit log.
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useRef, useState, useCallback } from 'react';
 import { ShieldCheck, Crown, Users, CreditCard, Inbox, Receipt, ScrollText, KeyRound, LogOut, Plus, Pencil, Trash2, Star, CheckCircle2, AlertTriangle, IndianRupee, UserCheck } from 'lucide-react';
 import { saApi, setSaToken, getSaToken, saEvents, useSa } from '../lib/saApi.js';
 import { Field, Spinner, Switch, Empty, Tabs } from '../components/ui.jsx';
 import { fmtTime } from '../lib/format.js';
+import { BASE } from '../lib/base.js';
+import BrandScene3D from '../components/BrandScene3D.jsx';
+import BrandLogo from '../components/BrandLogo.jsx';
+import LoginCard3D from '../components/LoginCard3D.jsx';
+
+const BRAND = { appName: 'Unizova', tagline: 'Super Admin' };
+const ping = (name) => window.dispatchEvent(new Event(name)); // drives the 3D scene
+const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 const money = (v, cur = 'INR') => `${cur === 'INR' ? '₹' : cur === 'USD' ? '$' : `${cur} `}${Number(v || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
 const date = (t) => (t ? new Date(t).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—');
@@ -32,27 +40,42 @@ function Login() {
   const [need2fa, setNeed2fa] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
-  const set = (k) => (e) => setF((s) => ({ ...s, [k]: e.target.value }));
+  const [status, setStatus] = useState('idle'); // idle | busy | error | granted
+  const logoRef = useRef(null);
+  const set = (k) => (e) => { ping('l3d-key'); setF((s) => ({ ...s, [k]: e.target.value })); };
   const submit = async (e) => {
     e.preventDefault();
     setBusy(true);
+    setStatus('busy');
     setErr('');
     try {
       const r = await saApi.post('/auth/login', { username: f.username, password: f.password, code: need2fa ? f.code : undefined });
-      if (r.twoFactorRequired) setNeed2fa(true);
-      else setSaToken(r.token);
-    } catch (ex) { setErr(ex.message); }
+      if (r.twoFactorRequired) { setNeed2fa(true); setStatus('idle'); }
+      else {
+        setStatus('granted');
+        ping('l3d-granted');
+        setTimeout(() => setSaToken(r.token), reducedMotion() ? 0 : 1500);
+        return;
+      }
+    } catch (ex) {
+      setErr(ex.message);
+      setStatus('error');
+      ping('l3d-denied');
+      setTimeout(() => setStatus((s) => (s === 'error' ? 'idle' : s)), 700);
+    }
     setBusy(false);
   };
   return (
     <div className="auth-wrap">
+      <BrandScene3D anchorRef={logoRef} variant="admin" />
       <div className="auth-hero">
-        <div className="row" style={{ gap: 12 }}><span className="stat-icon violet" style={{ position: 'static' }}><ShieldCheck size={22} /></span><div className="brand-name" style={{ fontSize: 20 }}>Super Admin</div></div>
-        <h2 style={{ fontSize: 30, lineHeight: 1.2, margin: '30px 0 12px' }}>Plans, subscriptions &amp; <span className="grad-text">users</span>.</h2>
+        <div ref={logoRef} className="logo-3d" aria-hidden="true" />
+        <BrandLogo branding={BRAND} className="brand-lg" />
+        <h2 style={{ fontSize: 30, lineHeight: 1.2, margin: '22px 0 12px' }}>Plans, subscriptions &amp; <span className="grad-text">users</span>.</h2>
         <p className="muted" style={{ maxWidth: 440 }}>This is a separate login from the trading app. Trading accounts cannot sign in here, and the Super Admin account cannot sign in to trading.</p>
       </div>
-      <form className="card auth-card" onSubmit={submit}>
-        <div className="bold" style={{ fontSize: 18, marginBottom: 18 }}>Super Admin sign in</div>
+      <LoginCard3D title="Super Admin" subtitle="Sign in to the control room" flipKey="sa" status={status} idLabel="ADMIN ID" grantedNote="control room unlocked" chart={false}>
+      <form onSubmit={submit}>
         <div className="col" style={{ gap: 14 }}>
           <Field label="Username"><input className="input" required autoFocus value={f.username} onChange={set('username')} autoComplete="username" autoCapitalize="none" spellCheck={false} disabled={need2fa} /></Field>
           <Field label="Password"><input className="input" type="password" required value={f.password} onChange={set('password')} autoComplete="current-password" disabled={need2fa} /></Field>
@@ -60,9 +83,10 @@ function Login() {
           {err && <div className="alert error">{err}</div>}
           <button className="btn primary block" disabled={busy}>{busy && <Spinner />}{need2fa ? 'Verify & sign in' : 'Sign in'}</button>
           <div className="tiny dim" style={{ textAlign: 'center' }}>Forgot the password? Change <code>SUPERADMIN_PASSWORD</code> in <code>server/.env</code> and restart.</div>
-          <a className="btn ghost block small" href="/">← Trading app sign in</a>
+          <a className="btn ghost block small" href={`${BASE}/`}>← Trading app sign in</a>
         </div>
       </form>
+      </LoginCard3D>
     </div>
   );
 }
@@ -152,7 +176,7 @@ function Plans({ toast }) {
       </div>
       <div className="grid g-3">
         {data.plans.map((p) => (
-          <div key={p._id} className="card col" style={{ gap: 10, opacity: p.active ? 1 : 0.6 }}>
+          <div key={p._id} className="card col plan-3d" style={{ gap: 10, opacity: p.active ? 1 : 0.6 }}>
             <div className="row between">
               <span className="bold" style={{ fontSize: 17 }}>{p.name}</span>
               <span className="row" style={{ gap: 6 }}>{p.isDefault && <span className="badge accent">default</span>}{!p.active && <span className="badge flat">inactive</span>}</span>
@@ -323,15 +347,19 @@ function AccountTab({ me, toast }) {
 function Panel({ toast }) {
   const [tab, setTab] = useState('overview');
   const [me, setMe] = useState(null);
+  const logoRef = useRef(null);
   useEffect(() => { saApi.get('/auth/me').then((r) => setMe(r.user)).catch(() => {}); }, []);
   return (
-    <div style={{ maxWidth: 1280, margin: '0 auto', padding: '20px 18px 60px' }}>
-      <div className="row between" style={{ marginBottom: 18 }}>
-        <div className="row" style={{ gap: 12 }}>
-          <span className="stat-icon violet" style={{ position: 'static' }}><ShieldCheck size={20} /></span>
-          <div><div className="bold" style={{ fontSize: 18 }}>Super Admin</div><div className="tiny dim">{me?.email}</div></div>
+    <>
+    <BrandScene3D anchorRef={logoRef} variant="admin" />
+    <div className="sa-panel">
+      <div className="sa-head">
+        <BrandLogo branding={BRAND} />
+        <div ref={logoRef} className="logo-3d sa-logo" aria-hidden="true" />
+        <div className="row sa-user" style={{ gap: 12 }}>
+          <span className="row small" style={{ gap: 6 }}><ShieldCheck size={15} /> {me?.email}</span>
+          <button className="btn" onClick={() => setSaToken(null)}><LogOut size={15} /> Sign out</button>
         </div>
-        <button className="btn" onClick={() => setSaToken(null)}><LogOut size={15} /> Sign out</button>
       </div>
       <Tabs value={tab} onChange={setTab} tabs={[
         { value: 'overview', label: 'Overview', icon: Crown }, { value: 'plans', label: 'Plans', icon: CreditCard }, { value: 'users', label: 'Users & subscriptions', icon: Users },
@@ -351,6 +379,7 @@ function Panel({ toast }) {
       ]} />}
       {tab === 'account' && <AccountTab me={me} toast={toast} />}
     </div>
+    </>
   );
 }
 

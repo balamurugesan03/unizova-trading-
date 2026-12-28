@@ -9,9 +9,12 @@ import {
 import { useApp } from '../lib/AppContext.jsx';
 import { useBinanceStream, useLocalState } from '../lib/hooks.js';
 import { api } from '../lib/api.js';
+import { asset } from '../lib/base.js';
 import { Seg, Spinner } from './ui.jsx';
 import { SidebarTradingStatus } from './TradingStatus.jsx';
-import CoinBackground from './CoinBackground.jsx';
+import CandleBackground from './CandleBackground.jsx';
+import BrandLogo from './BrandLogo.jsx';
+import Disclaimer from './Disclaimer.jsx';
 import { fmtPrice, fmtPct, baseOf, ago } from '../lib/format.js';
 
 // simple: shown in the "Simple view" sidebar (the default). help: the one-line "what is this page" shown above every page.
@@ -223,17 +226,11 @@ export default function Layout() {
 
   return (
     <div className="app">
-      <CoinBackground />
+      <CandleBackground />
       {drawer && <div className="drawer-bg" onClick={() => setDrawer(false)} />}
       <aside className={`sidebar ${drawer ? 'open' : ''}`}>
         <button className="btn ghost icon-btn drawer-close" onClick={() => setDrawer(false)} aria-label="Close menu"><X size={18} /></button>
-        <div className="brand">
-          <img className="brand-img" src="/logo.png" alt={branding.appName} />
-          <div>
-            <div className="brand-name">{branding.appName}</div>
-            <div className="brand-sub">{branding.tagline}</div>
-          </div>
-        </div>
+        <BrandLogo branding={branding} />
         <div className="drawer-controls">
           <select className="select" value={exchange} onChange={(e) => setExchange(e.target.value)} aria-label="Exchange">
             {(status?.exchanges || [{ id: 'binance', name: 'Binance' }]).filter((e) => e.market !== 'options').map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
@@ -261,7 +258,7 @@ export default function Layout() {
           <div className="row between"><span className="muted">Binance</span><span className="row" style={{ gap: 6 }}><span className={`dot ${exchangeDown ? 'bad' : 'live'}`} />{exchangeDown ? 'Down' : status?.health?.latencyMs ? `${status.health.latencyMs} ms` : 'OK'}</span></div>
           <div className="row between"><span className="muted">Claude AI</span><span className="row" style={{ gap: 6 }}><span className={`dot ${status?.claude ? 'live' : 'off'}`} />{status?.claude ? 'Online' : 'Off'}</span></div>
           <div className="row between"><span className="muted">Model</span><span>NN v{status?.modelVersion ?? '…'}</span></div>
-          {branding.poweredBy && branding.appName !== 'VelocityX' && <div className="tiny dim">Powered by VelocityX</div>}
+          {branding.poweredBy && branding.appName !== 'Unizova' && <div className="tiny dim">Powered by Unizova</div>}
         </div>
       </aside>
 
@@ -269,7 +266,7 @@ export default function Layout() {
         <header className="topbar">
           <button className="btn ghost icon-btn menu-btn" onClick={() => setDrawer(true)} aria-label="Open menu"><Menu size={20} /></button>
           <button className="tb-brand" onClick={() => setDrawer(true)} aria-label="Open menu">
-            <span className="tb-logo"><Bitcoin size={22} strokeWidth={2.4} /></span>
+            <span className="tb-logo"><img src={asset('logo.png')} alt="" /></span>
             <span className="tb-brand-text"><b>{branding.appName}</b><small>{current && current.to !== '/' ? current.label : branding.tagline}</small></span>
           </button>
           <h1>{current?.label || branding.appName}</h1>
@@ -306,6 +303,7 @@ export default function Layout() {
         <main className="content">
           {current?.help && current.to !== '/' && <div className="page-help"><Info size={14} /> <span>{current.help}</span></div>}
           <Outlet />
+          <Disclaimer branding={branding} variant="footer" />
         </main>
       </div>
     </div>

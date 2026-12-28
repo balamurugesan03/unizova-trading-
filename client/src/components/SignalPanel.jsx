@@ -100,7 +100,7 @@ export default function SignalPanel({ signal }) {
       {d && (
         <div className="ai-reason">
           <div className="row between" style={{ marginBottom: 8 }}>
-            <span className="row bold" style={{ gap: 6 }}><Sparkles size={15} color="#b3a1ff" /> Claude AI review</span>
+            <span className="row bold" style={{ gap: 6 }}><Sparkles size={15} color="#A78BFA" /> Claude AI review</span>
             <span className="row" style={{ gap: 6 }}><SignalBadge signal={d.action === 'BUY' ? 'LONG' : d.action === 'SELL' ? 'EXIT' : 'WAIT'} /><span className="badge ai">{d.confidence}%</span></span>
           </div>
           <div>{d.reasoning}</div>

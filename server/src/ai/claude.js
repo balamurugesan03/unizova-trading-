@@ -9,7 +9,7 @@ const getClient = () => (client ||= new Anthropic({ apiKey: config.anthropicKey 
 // Anthropic's recommended fallback model instead of returning the refusal.
 const FALLBACK = { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' };
 
-const ANALYST_SYSTEM = `You are VelocityX, a senior quantitative crypto trader working inside an automated spot-trading system on Binance.
+const ANALYST_SYSTEM = `You are Unizova, a senior quantitative crypto trader working inside an automated spot-trading system on Binance.
 You receive a pre-computed market dossier: the detected market regime and the strategy selected for it, scores from
 seven models (trend, momentum, mean reversion, volatility, regime, order flow, patterns) plus a neural-network forecast,
 live order-book flow, futures positioning (funding, open interest, long/short ratio), news sentiment, support/resistance
@@ -79,7 +79,7 @@ export async function claudeDecision(dossier) {
   }
 }
 
-const ASSISTANT_SYSTEM = `You are VelocityX AI, the built-in assistant of an AI crypto trading terminal connected to Binance.
+const ASSISTANT_SYSTEM = `You are Unizova AI, the built-in assistant of an AI crypto trading terminal connected to Binance.
 You help the user understand markets, indicators, the bot's signals, risk management and strategy design.
 Each user message may include a live market snapshot in a <market_context> block - ground your answers in it and quote numbers.
 Be direct and practical. Use short markdown sections and bullet points. When the user asks about trading a specific coin,

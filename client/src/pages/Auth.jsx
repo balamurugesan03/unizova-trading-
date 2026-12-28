@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ShieldCheck, Brain, Bot, LineChart, User, Lock, Eye, EyeOff, KeyRound } from 'lucide-react';
 import { api } from '../lib/api.js';
 import { useApp } from '../lib/AppContext.jsx';
 import { Field, Spinner } from '../components/ui.jsx';
-import TradingScene3D from '../components/TradingScene3D.jsx';
+import BrandScene3D from '../components/BrandScene3D.jsx';
+import BrandLogo from '../components/BrandLogo.jsx';
+import Disclaimer from '../components/Disclaimer.jsx';
 
 const ping = (name) => window.dispatchEvent(new Event(name));
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -90,6 +92,7 @@ function ResetPassword({ initialUsername, onDone, onCancel }) {
 
 export default function Auth() {
   const { login, branding } = useApp();
+  const logoRef = useRef(null); // the 3D logo is drawn over this box
   const [f, setF] = useState({ name: '', username: '', password: '', confirm: '', code: '' });
   const [need2fa, setNeed2fa] = useState(false);
   const [forgot, setForgot] = useState(false);
@@ -137,13 +140,11 @@ export default function Auth() {
 
   return (
     <div className="auth-wrap">
-      <TradingScene3D />
+      <BrandScene3D anchorRef={logoRef} />
       <div className="auth-hero">
-        <div className="brand" style={{ padding: 0 }}>
-          <img className="brand-img" src="/logo.png" alt={branding.appName} style={{ width: 72, height: 72 }} />
-          <div><div className="brand-name" style={{ fontSize: 20 }}>{branding.appName}</div><div className="brand-sub">{branding.tagline}</div></div>
-        </div>
-        <h2 style={{ fontSize: 34, lineHeight: 1.15, margin: '34px 0 14px' }}>AI trading that <RotatingWord /></h2>
+        <div ref={logoRef} className="logo-3d" aria-hidden="true" />
+        <BrandLogo branding={branding} className="brand-lg" />
+        <h2 style={{ fontSize: 34, lineHeight: 1.15, margin: '22px 0 14px' }}>AI trading that <RotatingWord /></h2>
         <p className="muted" style={{ fontSize: 15, maxWidth: 460 }}>Regime-aware AI signals, a dynamic risk engine, honest out-of-sample backtests and autonomous bots across Binance, Bybit and more.</p>
         <div className="col" style={{ gap: 14, marginTop: 28 }}>
           {[[Brain, '7-model AI ensemble with calibrated probabilities'], [ShieldCheck, 'Dynamic risk engine, kill switch, 2FA, encrypted API keys'], [Bot, 'Autonomous bots with paper and live modes'], [LineChart, 'Walk-forward + Monte Carlo backtesting']].map(([Icon, t]) => (
@@ -169,13 +170,15 @@ export default function Auth() {
               <input className="input mono" inputMode="numeric" autoFocus maxLength={6} value={f.code} onChange={set('code')} style={{ letterSpacing: '0.4em', fontSize: 18 }} />
             </Field>
           )}
+          {signup && <Disclaimer branding={branding} variant="signup" />}
           {err && <div className="alert error">{err}</div>}
           <button className="btn primary block" disabled={busy}>{busy ? <Spinner /> : null}{signup ? 'Create account' : need2fa ? 'Verify & sign in' : 'Sign in'}</button>
           {!signup && <button type="button" className="btn ghost block small" onClick={() => { setErr(''); setForgot(true); }}>Forgot password?</button>}
           {signupAllowed && (signup
             ? <button type="button" className="btn ghost block small" onClick={() => switchMode(false)}>Already have an account? Sign in</button>
             : <button type="button" className="btn ghost block small" onClick={() => switchMode(true)}>New here? Create an account</button>)}
-          {branding.poweredBy && <div className="tiny dim" style={{ textAlign: 'center' }}>Powered by VelocityX · Not financial advice</div>}
+          {!signup && <Disclaimer branding={branding} />}
+          {branding.poweredBy && <div className="tiny dim" style={{ textAlign: 'center' }}>Powered by Unizova · Not financial advice</div>}
         </div>
       </form>
       </LoginCard3D>

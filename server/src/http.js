@@ -26,9 +26,18 @@ export function securityHeaders(_req, res, next) {
   res.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
   if (config.isProd) {
     res.set('Content-Security-Policy', CSP);
-    res.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+    res.set('Strict-Transport-Security', 'max-age=31536000');
   }
   next();
+}
+
+// Serving under a sub-path (https://unizova.com/aitrading): removes the prefix, so every route below is written as if at /.
+// Requests without the prefix keep working (health checks, a proxy that already strips it).
+export function stripBase(url, base) {
+  if (!base || !url.startsWith(base)) return url;
+  const rest = url.slice(base.length);
+  if (rest === '' || rest[0] === '?') return `/${rest}`;
+  return rest[0] === '/' ? rest : url;
 }
 
 // Same-origin requests need no CORS. In production only APP_URL and CORS_ORIGINS may call the API from a browser;
@@ -36,7 +45,8 @@ export function securityHeaders(_req, res, next) {
 export const corsOptions = {
   origin(origin, cb) {
     if (!origin || !config.isProd) return cb(null, true);
-    const allowed = [config.appUrl, ...config.corsOrigins].some((o) => o.replace(/\/+$/, '') === origin);
+    // APP_URL may carry a path (https://unizova.com/aitrading); a browser Origin never does
+    const allowed = [new URL(config.appUrl).origin, ...config.corsOrigins].some((o) => o.replace(/\/+$/, '') === origin);
     cb(null, allowed);
   },
   maxAge: 600,

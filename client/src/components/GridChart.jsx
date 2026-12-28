@@ -53,17 +53,17 @@ export default function GridChart({ symbol, levels = [], trades = [], range, hei
   useEffect(() => {
     const c = createChart(box.current, {
       autoSize: true, height,
-      layout: { background: { color: 'transparent' }, textColor: '#999999', fontSize: 11 },
+      layout: { background: { color: 'transparent' }, textColor: '#94A3B8', fontSize: 11 },
       grid: { vertLines: { color: 'rgba(148,163,199,0.06)' }, horzLines: { color: 'rgba(148,163,199,0.06)' } },
       crosshair: { mode: CrosshairMode.Normal },
-      rightPriceScale: { borderColor: 'rgba(247,147,26,0.18)' },
-      timeScale: { borderColor: 'rgba(247,147,26,0.18)', timeVisible: true, secondsVisible: false },
+      rightPriceScale: { borderColor: 'rgba(236,72,153,0.18)' },
+      timeScale: { borderColor: 'rgba(236,72,153,0.18)', timeVisible: true, secondsVisible: false },
     });
     chart.current = c;
-    s.current.candles = c.addCandlestickSeries({ upColor: '#22C55E', downColor: '#E74C3C', borderVisible: false, wickUpColor: '#22C55E', wickDownColor: '#E74C3C' });
+    s.current.candles = c.addCandlestickSeries({ upColor: '#10B981', downColor: '#EF4444', borderVisible: false, wickUpColor: '#10B981', wickDownColor: '#EF4444' });
     const opt = { priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false };
     s.current.up = c.addLineSeries({ ...opt, color: 'rgba(110,168,255,0.7)', lineWidth: 1 });
-    s.current.mb = c.addLineSeries({ ...opt, color: 'rgba(232,200,114,0.7)', lineWidth: 1 });
+    s.current.mb = c.addLineSeries({ ...opt, color: 'rgba(244,114,182,0.7)', lineWidth: 1 });
     s.current.dn = c.addLineSeries({ ...opt, color: 'rgba(110,168,255,0.7)', lineWidth: 1 });
     s.current.st = c.addLineSeries({ ...opt, lineWidth: 2 });
     c.subscribeCrosshairMove((p) => {
@@ -93,7 +93,7 @@ export default function GridChart({ symbol, levels = [], trades = [], range, hei
     const line = (arr) => candles.map((c, i) => (arr[i] == null ? null : { time: c.time, value: arr[i] })).filter(Boolean);
     s.current.up.setData(line(bb.up)); s.current.mb.setData(line(bb.mb)); s.current.dn.setData(line(bb.dn));
     const st = supertrend(candles);
-    s.current.st.setData(candles.map((c, i) => (st[i] ? { time: c.time, value: st[i].value, color: st[i].trend === 1 ? '#22C55E' : '#E74C3C' } : null)).filter(Boolean));
+    s.current.st.setData(candles.map((c, i) => (st[i] ? { time: c.time, value: st[i].value, color: st[i].trend === 1 ? '#10B981' : '#EF4444' } : null)).filter(Boolean));
     // Bot fills as markers, snapped to the candle they happened in.
     const t0 = candles[0].time;
     const step = candles.length > 1 ? candles[1].time - candles[0].time : 60;
@@ -103,7 +103,7 @@ export default function GridChart({ symbol, levels = [], trades = [], range, hei
       .map((t) => {
         const time = candles[Math.min(candles.length - 1, Math.floor((t.sec - t0) / step))]?.time;
         const buy = t.side === 'BUY';
-        return { time, position: buy ? 'belowBar' : 'aboveBar', color: t.liquidation ? '#ff5fa2' : buy ? '#22C55E' : '#E74C3C', shape: buy ? 'arrowUp' : 'arrowDown', text: t.liquidation ? 'LIQ' : buy ? 'B' : 'S' };
+        return { time, position: buy ? 'belowBar' : 'aboveBar', color: t.liquidation ? '#F59E0B' : buy ? '#10B981' : '#EF4444', shape: buy ? 'arrowUp' : 'arrowDown', text: t.liquidation ? 'LIQ' : buy ? 'B' : 'S' };
       })
       .filter((m) => m.time)
       .sort((a, b) => a.time - b.time);
@@ -119,7 +119,7 @@ export default function GridChart({ symbol, levels = [], trades = [], range, hei
     levels.forEach((p, i) => {
       if (i % k && i !== levels.length - 1) return;
       const edge = i === 0 || i === levels.length - 1;
-      lines.current.push(cs.createPriceLine({ price: p, color: edge ? 'rgba(232,200,114,0.9)' : 'rgba(148,163,199,0.25)', lineWidth: 1, lineStyle: edge ? LineStyle.Solid : LineStyle.Dotted, axisLabelVisible: edge, title: edge ? (i === 0 ? 'Lower' : 'Upper') : '' }));
+      lines.current.push(cs.createPriceLine({ price: p, color: edge ? 'rgba(244,114,182,0.9)' : 'rgba(148,163,199,0.25)', lineWidth: 1, lineStyle: edge ? LineStyle.Solid : LineStyle.Dotted, axisLabelVisible: edge, title: edge ? (i === 0 ? 'Lower' : 'Upper') : '' }));
     });
     (range || []).forEach((r) => r?.price > 0 && lines.current.push(cs.createPriceLine({ price: r.price, color: r.color, lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: true, title: r.title })));
   }, [levels, range, candles]);
@@ -134,9 +134,9 @@ export default function GridChart({ symbol, levels = [], trades = [], range, hei
       <div className="tiny mono" style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
         <span>BOLL(20, 2)</span>
         <span>UP <b style={{ color: 'rgba(110,168,255,1)' }}>●</b> {fmt(legend?.up)}</span>
-        <span>MB <b style={{ color: 'rgba(232,200,114,1)' }}>●</b> {fmt(legend?.mb)}</span>
+        <span>MB <b style={{ color: 'rgba(244,114,182,1)' }}>●</b> {fmt(legend?.mb)}</span>
         <span>DN <b style={{ color: 'rgba(110,168,255,1)' }}>●</b> {fmt(legend?.dn)}</span>
-        <span>SUPERTREND(10, 3) <b style={{ color: '#22C55E' }}>●</b>/<b style={{ color: '#E74C3C' }}>●</b> {fmt(legend?.st)}</span>
+        <span>SUPERTREND(10, 3) <b style={{ color: '#10B981' }}>●</b>/<b style={{ color: '#EF4444' }}>●</b> {fmt(legend?.st)}</span>
         <span className="dim">B / S = this bot's buys / sells · dotted = grid levels</span>
       </div>
       {err && <div className="alert small">{err}</div>}

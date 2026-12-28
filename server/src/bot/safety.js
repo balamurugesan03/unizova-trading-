@@ -24,9 +24,21 @@ export const DEFAULT_RISK = {
 };
 
 export const DEFAULT_BRANDING = {
-  appName: 'VelocityX', tagline: 'Crypto Trading', logoText: 'VX', primary: '#F7931A', accent: '#D9A52E',
+  appName: 'Unizova', tagline: 'AI Trading', logoText: 'UZ', primary: '#EC4899', accent: '#A78BFA',
   supportEmail: '', poweredBy: true,
 };
+
+// Installs from before the Unizova rebrand saved the old stock branding in the database: those values mean "use the default".
+// Anything an admin customised is kept.
+const OLD_STOCK = {
+  appName: ['velocityx'], tagline: ['crypto trading'], logoText: ['vx'],
+  primary: ['#f7931a', '#2f8cff'], accent: ['#d9a52e', '#ff9a3c'],
+};
+export function resolveBranding(saved) {
+  const b = { ...DEFAULT_BRANDING, ...(saved || {}) };
+  for (const [k, old] of Object.entries(OLD_STOCK)) if (old.includes(String(b[k]).toLowerCase())) b[k] = DEFAULT_BRANDING[k];
+  return b;
+}
 
 // ---- Global (platform) settings: admin halt + white-label branding ----
 let globalCache = null;
@@ -34,7 +46,7 @@ export async function getGlobal() {
   if (globalCache) return globalCache;
   let g = await db.settings.findOne({ kind: 'platform' });
   if (!g) g = await db.settings.insert({ kind: 'platform', haltAll: false, haltReason: null, branding: DEFAULT_BRANDING });
-  g.branding = { ...DEFAULT_BRANDING, ...(g.branding || {}) };
+  g.branding = resolveBranding(g.branding);
   globalCache = g;
   return g;
 }
@@ -43,7 +55,7 @@ export async function updateGlobal(patch) {
   const next = { ...patch };
   if (patch.branding) next.branding = { ...g.branding, ...patch.branding };
   globalCache = await db.settings.update(g._id, next);
-  globalCache.branding = { ...DEFAULT_BRANDING, ...(globalCache.branding || {}) };
+  globalCache.branding = resolveBranding(globalCache.branding);
   safetyEvents.emit('platform', globalCache);
   return globalCache;
 }

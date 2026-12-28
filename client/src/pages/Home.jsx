@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  Eye, EyeOff, Power, Bitcoin, ArrowDown, ArrowUp, Lock, ChevronRight,
+  Eye, EyeOff, Power, ArrowDown, ArrowUp, Lock, ChevronRight,
   Bot, CandlestickChart, Wallet, LayoutDashboard, ShieldCheck, UserCircle,
 } from 'lucide-react';
 import { useApp } from '../lib/AppContext.jsx';
 import { usePoll, useBinanceStream, useLocalState } from '../lib/hooks.js';
 import { api } from '../lib/api.js';
+import { asset } from '../lib/base.js';
 import { CoinIcon } from '../components/ui.jsx';
 import { fmtPrice, fmtPct, baseOf, isCryptoSymbol } from '../lib/format.js';
 
@@ -60,12 +61,12 @@ function PriceLine({ candles, up }) {
     <svg className="g-chart" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="Price chart">
       <defs>
         <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={up ? '#22C55E' : '#E74C3C'} stopOpacity="0.32" />
-          <stop offset="100%" stopColor="#F7931A" stopOpacity="0" />
+          <stop offset="0%" stopColor={up ? '#10B981' : '#EF4444'} stopOpacity="0.32" />
+          <stop offset="100%" stopColor="#EC4899" stopOpacity="0" />
         </linearGradient>
         <linearGradient id={`${id}-s`} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="#F7931A" />
-          <stop offset="100%" stopColor={up ? '#22C55E' : '#E74C3C'} />
+          <stop offset="0%" stopColor="#EC4899" />
+          <stop offset="100%" stopColor={up ? '#10B981' : '#EF4444'} />
         </linearGradient>
       </defs>
       {[25, 50, 75].map((y) => <line key={y} x1="0" x2="100" y1={y} y2={y} className="g-grid" vectorEffect="non-scaling-stroke" />)}
@@ -132,7 +133,7 @@ export default function Home() {
     <div className="giga-home">
       {/* ---- Total balance ---- */}
       <section className="g-card g-balance">
-        <Bitcoin className="g-watermark" strokeWidth={1.2} aria-hidden="true" />
+        <img className="g-watermark" src={asset('logo.png')} alt="" aria-hidden="true" />
         <div className="g-bal-top">
           <div className="g-greet">
             <span>{greeting()}{user?.name ? `, ${user.name.split(' ')[0]}` : ''}</span>

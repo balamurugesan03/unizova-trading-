@@ -1,5 +1,5 @@
 {
-  "name": "velocityx-trader",
+  "name": "unizova-trader",
   "private": true,
   "scripts": {
     "install:all": "npm --prefix server install && npm --prefix client install",

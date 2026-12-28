@@ -27,7 +27,7 @@ import { initModelRegistry, evaluatePendingSignals } from './ai/modelRegistry.js
 import { verifyToken } from './auth/crypto.js';
 import { notifyEvents } from './notify.js';
 import { db } from './db/index.js';
-import { securityHeaders, corsOptions, ipRateLimit, requestLog, errorHandler } from './http.js';
+import { securityHeaders, stripBase, corsOptions, ipRateLimit, requestLog, errorHandler } from './http.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const startedAt = Date.now();
@@ -61,6 +61,14 @@ const customCount = await loadCustomStrategies();
 const app = express();
 app.disable('x-powered-by');
 app.set('trust proxy', config.trustProxy);
+// The public path comes from the client build (Vite "base" in client/vite.config.js).
+const dist = path.resolve(here, '../../client/dist');
+const indexFile = path.join(dist, 'index.html');
+const basePath = (fs.existsSync(indexFile) && fs.readFileSync(indexFile, 'utf8').match(/src="([^"]*)\/assets\//)?.[1]) || '';
+if (config.isProd && new URL(config.appUrl).pathname.replace(/\/+$/, '') !== basePath) {
+  console.warn(`[config] WARNING: APP_URL is ${config.appUrl} but the web app was built for the path "${basePath || '/'}" - they must match.`);
+}
+app.use((req, _res, next) => { req.url = stripBase(req.url, basePath); next(); });
 app.use(securityHeaders);
 app.use(requestLog);
 app.use('/api', cors(corsOptions));
@@ -101,10 +109,10 @@ app.use('/api', (_req, res) => res.status(404).json({ error: 'Not found' }));
 
 // Serve the built React app (client/dist). Vite fingerprints /assets/*, so those are cached for a year;
 // index.html and the service worker must always be revalidated or users get stuck on an old build.
-const dist = path.resolve(here, '../../client/dist');
 if (fs.existsSync(dist)) {
   app.use('/assets', express.static(path.join(dist, 'assets'), { immutable: true, maxAge: '365d', index: false }));
   app.use(express.static(dist, {
+    redirect: false, // serve /aitrading as is: unizova.com used to redirect /aitrading/ to it, and browsers remember that
     index: false,
     maxAge: '1d',
     setHeaders: (res, file) => {
@@ -112,6 +120,8 @@ if (fs.existsSync(dist)) {
     },
   }));
   app.get(/^\/(?!api|ws|assets).*/, (_req, res) => {
+    // opened at the bare address: go to the app's real path (in production the main site owns / )
+    if (basePath && !config.isProd && !_req.originalUrl.startsWith(basePath)) return res.redirect(basePath + _req.originalUrl);
     res.set('Cache-Control', 'no-cache');
     res.sendFile(path.join(dist, 'index.html'));
   });
@@ -124,6 +134,7 @@ const server = http.createServer(app);
 server.keepAliveTimeout = 65000; // longer than typical load-balancer idle timeouts (60s)
 server.headersTimeout = 66000;
 const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 64 * 1024 });
+server.prependListener('upgrade', (req) => { req.url = stripBase(req.url, basePath); }); // before the WebSocket server checks the path
 
 // Each socket authenticates with ?token= and only receives its own user's events.
 wss.on('connection', async (ws, req) => {
@@ -163,7 +174,7 @@ safetyEvents.on('health', (p) => send('health', p));
 safetyEvents.on('platform', (p) => send('platform', { haltAll: p.haltAll, haltReason: p.haltReason, branding: p.branding }));
 
 server.listen(config.port, async () => {
-  console.log(`\n  VelocityX Crypto Trading API  ->  http://localhost:${config.port}  (${config.isProd ? 'production' : 'development'})`);
+  console.log(`\n  Unizova Trading API  ->  http://localhost:${config.port}${basePath}  (${config.isProd ? 'production' : 'development'})`);
   console.log(`  Database:  ${dbKind}`);
   console.log(`  Claude AI: ${hasClaude() ? `enabled (${config.claudeModel})` : 'disabled - set ANTHROPIC_API_KEY'}`);
   console.log(`  Binance:   ${hasBinanceKeys() ? (config.binance.testnet ? 'owner keys set (TESTNET)' : 'owner keys set (LIVE - real money!)') : 'no owner keys (users connect their own)'}`);

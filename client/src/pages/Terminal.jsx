@@ -12,8 +12,8 @@ import { fmtPrice, fmtPct, fmtCompact, fmtQty, tone, baseOf, quoteOf } from '../
 
 const INTERVALS = ['1m', '3m', '5m', '15m', '30m', '1h', '2h', '4h', '6h', '12h', '1d', '1w', '1M'];
 const OVERLAYS = [
-  ['ema9', 'EMA 9', '#e8c872'], ['ema21', 'EMA 21', '#9b7bff'], ['ema50', 'EMA 50', '#2dd4bf'],
-  ['ema200', 'EMA 200', '#ff5fa2'], ['bb', 'Bollinger', '#6ea8ff'], ['levels', 'S/R Levels', '#9aa5bd'], ['regime', 'Regime strip', '#e8c872'],
+  ['ema9', 'EMA 9', '#F472B6'], ['ema21', 'EMA 21', '#9b7bff'], ['ema50', 'EMA 50', '#2dd4bf'],
+  ['ema200', 'EMA 200', '#F59E0B'], ['bb', 'Bollinger', '#6ea8ff'], ['levels', 'S/R Levels', '#9aa5bd'], ['regime', 'Regime strip', '#F472B6'],
 ];
 
 function SymbolPicker({ symbol, onPick, exchange }) {
@@ -254,7 +254,7 @@ export default function Terminal() {
       return {
         time: first + Math.floor((Math.floor(t.time / 1000) - first) / step) * step,
         position: t.side === 'BUY' ? 'belowBar' : 'aboveBar',
-        color: opening ? (t.side === 'BUY' ? '#16c784' : '#ea3943') : (t.pnl ?? 0) >= 0 ? '#16c784' : '#ea3943',
+        color: opening ? (t.side === 'BUY' ? '#10B981' : '#EF4444') : (t.pnl ?? 0) >= 0 ? '#10B981' : '#EF4444',
         shape: t.side === 'BUY' ? 'arrowUp' : 'arrowDown',
         text: `${bot}${label} ${fmtPrice(t.price)}${pnl}`,
       };
@@ -263,9 +263,9 @@ export default function Terminal() {
   const botLines = useMemo(() => (bots || [])
     .filter((b) => b.position?.qty > 0 && b.symbol === symbol && (b.exchange || 'binance') === exchange && b.mode === mode)
     .flatMap((b) => [
-      { price: b.position.entry, color: '#e8c872', title: `${b.name} ENTRY ${(b.position.side || 'long').toUpperCase()}` },
-      { price: b.position.stopLoss, color: '#ea3943', title: `${b.name} SL` },
-      { price: b.position.takeProfit, color: '#16c784', title: `${b.name} TP` },
+      { price: b.position.entry, color: '#F472B6', title: `${b.name} ENTRY ${(b.position.side || 'long').toUpperCase()}` },
+      { price: b.position.stopLoss, color: '#EF4444', title: `${b.name} SL` },
+      { price: b.position.takeProfit, color: '#10B981', title: `${b.name} TP` },
       ...(b.position.liqPrice ? [{ price: +b.position.liqPrice, color: '#f5a524', title: `${b.name} LIQ` }] : []),
     ]), [bots, symbol, exchange, mode]);
 
@@ -348,7 +348,7 @@ export default function Terminal() {
               </select>
             </Field>
             <div className="row between">
-              <span className="row small" style={{ gap: 8 }}><Sparkles size={14} color="#b3a1ff" /> Ask Claude AI {!status?.claude && <span className="badge warn">no key</span>}</span>
+              <span className="row small" style={{ gap: 8 }}><Sparkles size={14} color="#A78BFA" /> Ask Claude AI {!status?.claude && <span className="badge warn">no key</span>}</span>
               <Switch checked={useClaude && status?.claude} onChange={setUseClaude} />
             </div>
             <button className="btn violet block" onClick={runAI} disabled={analyzing}>

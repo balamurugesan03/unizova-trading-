@@ -1,17 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Cpu, Fingerprint, ShieldCheck } from 'lucide-react';
 
-// A per-device "Trader ID" shown on the login card, e.g. VX-7F3A-92C1.
+// A per-device "Trader ID" shown on the login card, e.g. UZ-7F3A-92C1.
 // Generated once and kept in localStorage; purely cosmetic, never sent to the server.
 function useTraderId() {
   return useMemo(() => {
-    const KEY = 'vx_trader_id';
+    const KEY = 'uz_trader_id';
     try {
       const saved = localStorage.getItem(KEY);
       if (saved) return saved;
     } catch { /* storage blocked */ }
     const hex = Array.from(crypto.getRandomValues(new Uint8Array(4)), (b) => b.toString(16).padStart(2, '0')).join('').toUpperCase();
-    const id = `VX-${hex.slice(0, 4)}-${hex.slice(4)}`;
+    const id = `UZ-${hex.slice(0, 4)}-${hex.slice(4)}`;
     try { localStorage.setItem(KEY, id); } catch { /* ignore */ }
     return id;
   }, []);
@@ -70,19 +70,12 @@ function TickerLine() {
   );
 }
 
-// Coins that orbit around the card in 3D (they pass behind it).
-const ORBIT = [
-  { s: '₿', n: 'BTC', c: '#F7931A' }, { s: 'Ξ', n: 'ETH', c: '#8C9EFF' }, { s: '◎', n: 'SOL', c: '#14F195' },
-  { s: 'B', n: 'BNB', c: '#F3BA2F' }, { s: '✕', n: 'XRP', c: '#9AA5BD' }, { s: 'Ð', n: 'DOGE', c: '#C2A633' },
-  { s: '₮', n: 'USDT', c: '#26A17B' }, { s: 'Ł', n: 'LTC', c: '#BFBBBB' },
-];
-
 /**
  * 3D card shell.
  * status: 'idle' | 'busy' (scan laser) | 'error' (shake + red) | 'granted' (stamp + fly-in)
  * flipKey: change it to spin the card 360° (sign in <-> create account).
  */
-export default function LoginCard3D({ title, subtitle, flipKey, status = 'idle', children }) {
+export default function LoginCard3D({ title, subtitle, flipKey, status = 'idle', idLabel = 'TRADER ID', grantedNote = 'desk unlocked', chart = true, children }) {
   const ref = useRef(null);
   const traderId = useTraderId();
   const [flip, setFlip] = useState(false);
@@ -127,14 +120,6 @@ export default function LoginCard3D({ title, subtitle, flipKey, status = 'idle',
 
   return (
     <div className={`l3d-stage st-${status}`} onPointerEnter={onEnter} onPointerMove={onMove} onPointerLeave={onLeave}>
-      <div className="l3d-orbit" aria-hidden="true">
-        {ORBIT.map((o, i) => (
-          <div key={o.n} className="l3d-orb" style={{ '--i': i, '--c': o.c }}>
-            <span className="l3d-orb-coin">{o.s}</span>
-            <span className="l3d-orb-name">{o.n}</span>
-          </div>
-        ))}
-      </div>
       <div ref={ref} className={`l3d-card ${flip ? 'is-flipping' : ''}`}>
         <div className="l3d-edge e1" aria-hidden="true" />
         <div className="l3d-edge e2" aria-hidden="true" />
@@ -148,15 +133,17 @@ export default function LoginCard3D({ title, subtitle, flipKey, status = 'idle',
           <div className="l3d-head">
             <div className="l3d-chip" aria-hidden="true"><Cpu size={18} /></div>
             <div className="l3d-idblock">
-              <span className="l3d-idlabel">{status === 'busy' ? 'AUTHENTICATING…' : status === 'error' ? 'ACCESS DENIED' : 'TRADER ID'}</span>
+              <span className="l3d-idlabel">{status === 'busy' ? 'AUTHENTICATING…' : status === 'error' ? 'ACCESS DENIED' : idLabel}</span>
               <Scramble className="l3d-id mono" text={traderId} />
             </div>
             <div className="l3d-bio" aria-hidden="true"><Fingerprint size={22} /><i /><i /></div>
           </div>
-          <div className="l3d-chart">
-            <TickerLine />
-            <span className="l3d-live"><i />LIVE · AI FEED</span>
-          </div>
+          {chart ? (
+            <div className="l3d-chart">
+              <TickerLine />
+              <span className="l3d-live"><i />LIVE · AI FEED</span>
+            </div>
+          ) : <div style={{ height: 18 }} />}
           <div className="l3d-title">{title}</div>
           {subtitle && <div className="l3d-sub">{subtitle}</div>}
           <div className="l3d-content">{children}</div>
@@ -164,7 +151,7 @@ export default function LoginCard3D({ title, subtitle, flipKey, status = 'idle',
           <div className="l3d-granted" aria-hidden={status !== 'granted'}>
             <ShieldCheck size={46} />
             <span>ACCESS GRANTED</span>
-            <small className="mono">{traderId} · desk unlocked</small>
+            <small className="mono">{traderId} · {grantedNote}</small>
           </div>
         </div>
       </div>

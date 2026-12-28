@@ -1,4 +1,4 @@
-# VelocityX Trading 3.0
+# Unizova Trading 3.0
 
 A personal, multi-exchange AI trading platform for crypto and NSE forex (INR currency futures through Zerodha) for a single owner, built on the MERN stack (MongoDB optional, Express, React, Node).
 
@@ -106,7 +106,7 @@ Manual orders on a futures account obey the same total-leverage cap as bots (**R
 
 ## Forex (Zerodha)
 
-Indian residents may trade forex only in INR pairs on a recognised exchange (FEMA/RBI). Overseas forex brokers are not allowed. VelocityX trades NSE currency futures on **USDINR, EURINR, GBPINR and JPYINR** through **Zerodha Kite Connect**.
+Indian residents may trade forex only in INR pairs on a recognised exchange (FEMA/RBI). Overseas forex brokers are not allowed. Unizova trades NSE currency futures on **USDINR, EURINR, GBPINR and JPYINR** through **Zerodha Kite Connect**.
 
 **Setup**
 1. Create a Kite Connect app at https://developers.kite.trade (paid plan). Set its **Redirect URL** to `<APP_URL>/api/brokers/zerodha/callback`. For local use that is `http://localhost:5173/api/brokers/zerodha/callback`.
@@ -161,6 +161,21 @@ Open **Options (NSE)** in the menu. It uses the same Zerodha Kite login. Underly
 Set `NSE_HOLIDAYS` in `server/.env` to the year's NSE trading holidays (YYYY-MM-DD, comma-separated, from nseindia.com). Forex and stock bots then stay idle on those days. Without the list, a holiday just has no new candles and the stale-data guard keeps bots from trading.
 
 ## Deploying to production
+
+### https://unizova.com/aitrading
+
+nginx on that server already serves the main site and `/crm`, so the app runs beside them on a local port:
+
+1. Copy the project to the server, then run `npm run install:all && npm run build`. The build is made for `/aitrading` (change it with `BASE_PATH`).
+2. Fill in `server/.env`: `NODE_ENV=production`, `APP_URL=https://unizova.com/aitrading`, `PORT=5000` (any free port), `MASTER_KEY`, `MONGO_URI`, `ADMIN_PASSWORD`, `SUPERADMIN_PASSWORD`.
+3. `pm2 start deploy/ecosystem.config.cjs && pm2 save`
+4. Add the blocks from `deploy/nginx-unizova-aitrading.conf` to the existing `unizova.com` server block, then `sudo nginx -t && sudo systemctl reload nginx`.
+
+Do not use the Docker/Caddy setup below on that server: Caddy needs ports 80 and 443, which nginx already uses.
+
+Super Admin: `https://unizova.com/aitrading/superadmin`. Zerodha (Kite) redirect URL: `https://unizova.com/aitrading/api/brokers/zerodha/callback`.
+
+### General
 
 `start.bat` and the JSON file store are for running locally. On a server, set `NODE_ENV=production`. The app then refuses to start unless these are set:
 

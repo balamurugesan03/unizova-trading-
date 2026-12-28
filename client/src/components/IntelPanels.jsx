@@ -7,7 +7,7 @@ import { Empty, Spinner, ScoreBar } from './ui.jsx';
 import { fmtCompact, fmtPrice, ago } from '../lib/format.js';
 
 const chartTheme = {
-  layout: { background: { color: 'transparent' }, textColor: '#8792ab', fontFamily: 'JetBrains Mono, monospace', fontSize: 11 },
+  layout: { background: { color: 'transparent' }, textColor: '#94A3B8', fontFamily: 'JetBrains Mono, monospace', fontSize: 11 },
   grid: { vertLines: { visible: false }, horzLines: { color: 'rgba(148,163,199,0.06)' } },
   rightPriceScale: { borderColor: 'rgba(148,163,199,0.15)' },
   timeScale: { borderColor: 'rgba(148,163,199,0.15)', timeVisible: true },
@@ -21,7 +21,7 @@ function MiniSeries({ data, kind = 'line', color = '#3987e5', height = 130, form
     const s = kind === 'hist'
       ? c.addHistogramSeries({ priceLineVisible: false, priceFormat: format })
       : c.addAreaSeries({ lineColor: color, topColor: `${color}55`, bottomColor: `${color}00`, lineWidth: 2, priceLineVisible: false, priceFormat: format });
-    s.setData(kind === 'hist' ? data.map((d) => ({ ...d, color: d.value >= 0 ? 'rgba(22,199,132,0.7)' : 'rgba(234,57,67,0.7)' })) : data);
+    s.setData(kind === 'hist' ? data.map((d) => ({ ...d, color: d.value >= 0 ? 'rgba(16,185,129,0.7)' : 'rgba(239,68,68,0.7)' })) : data);
     c.timeScale().fitContent();
     return () => c.remove();
   }, [data, kind, color, height, format]);
@@ -112,7 +112,7 @@ export function FuturesPanel({ symbol }) {
         <div className="card-title" style={{ marginBottom: 4 }}>Funding rate history (% per 8h)</div>
         <MiniSeries data={f.fundingSeries} kind="hist" format={pctFmt} height={110} />
       </div>
-      <div className="tiny dim">Analytics only - VelocityX does not place futures orders. Validate on paper/testnet before any futures automation.</div>
+      <div className="tiny dim">Analytics only - Unizova does not place futures orders. Validate on paper/testnet before any futures automation.</div>
     </div>
   );
 }

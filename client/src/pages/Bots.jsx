@@ -201,7 +201,7 @@ function BotForm({ initial, onClose, onSaved }) {
             <>
               <div className="row between card" style={{ padding: 12 }}>
                 <div>
-                  <div className="row bold small" style={{ gap: 6 }}><Sparkles size={14} color="#b3a1ff" /> Claude AI review + trade journal coaching</div>
+                  <div className="row bold small" style={{ gap: 6 }}><Sparkles size={14} color="#A78BFA" /> Claude AI review + trade journal coaching</div>
                   <div className="tiny muted">Claude reviews strong signals and can veto entries; it also writes post-trade reviews. Uses API credits.</div>
                 </div>
                 <Switch checked={f.useClaude} onChange={set('useClaude')} />
@@ -253,7 +253,7 @@ function BotForm({ initial, onClose, onSaved }) {
                 </div>
               )}
               {exInfo?.canShort && f.strategy !== 'grid' && (
-                <div className="row between card" style={{ padding: 12, borderColor: f.alternate ? 'rgba(47,140,255,0.6)' : undefined }}>
+                <div className="row between card" style={{ padding: 12, borderColor: f.alternate ? 'rgba(236,72,153,0.6)' : undefined }}>
                   <div>
                     <div className="row bold small" style={{ gap: 6 }}>⇄ Alternate BUY / SELL</div>
                     <div className="tiny muted">Strict sequence BUY → SELL → BUY → SELL. The next trade's direction comes only from the previous trade, never from the market trend; the AI analysis still picks the moment to enter (it waits for a setup in the required direction). TP, SL, trade duration and manual closes keep the sequence; switching this on starts it at BUY.{f.forceTrade ? ' With Trade every candle: a new trade every candle, always the opposite direction.' : ''}</div>
@@ -401,7 +401,7 @@ function BotCard({ bot, price, live, onChange, onSelect, selected }) {
       ) : (
         <div className="position-box muted small">{bot.grid ? `Grid active: ${bot.grid.levels.length} levels ${fmtPrice(bot.grid.lower)} – ${fmtPrice(bot.grid.upper)}, waiting for price to reach a level.` : running ? (bot.strategy === 'grid' ? 'Waiting for a sideways / low-volatility regime to build the grid.' : <>{bot.forceTrade ? <>⚡ Trade-every-candle: the bot buys at the next {bot.interval} candle close and sells at the one after.</> : <>AUTO mode: the bot will buy / sell by itself when a signal is approved (threshold {bot.threshold}). Checks once per {bot.interval} candle.</>}{ls ? <div style={{ marginTop: 4 }}>Last check: <b>{ls.signal || 'WAIT'}</b>{ls.rejectedBy?.length ? <> · not traded because: <span className="down">{ls.rejectedBy.join(', ')}</span></> : ls.signal === 'WAIT' ? ' · no setup yet' : ''}</div> : <div style={{ marginTop: 4 }}>Waiting for the first {bot.interval} candle to close…</div>}</>) : paused ? 'Paused by the safety system.' : 'Bot is stopped.'}</div>
       )}
-      {ls?.claude && <div className="ai-reason small"><b className="row" style={{ gap: 6, marginBottom: 4 }}><Sparkles size={13} color="#b3a1ff" /> Claude</b>{ls.claude}</div>}
+      {ls?.claude && <div className="ai-reason small"><b className="row" style={{ gap: 6, marginBottom: 4 }}><Sparkles size={13} color="#A78BFA" /> Claude</b>{ls.claude}</div>}
 
       <div className="row wrap" style={{ gap: 8 }}>
         {running

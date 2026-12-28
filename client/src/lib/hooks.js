@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { api, authEvents, getToken } from './api.js';
+import { BASE } from './base.js';
 
 // Polls an API endpoint. Returns [data, error, reload].
 export function usePoll(url, ms = 0, deps = []) {
@@ -36,7 +37,7 @@ export function useServerEvents(handler) {
       const proto = location.protocol === 'https:' ? 'wss' : 'ws';
       const t = getToken();
       if (!t) { retry = setTimeout(connect, 3000); return; }
-      ws = new WebSocket(`${proto}://${location.host}/ws?token=${encodeURIComponent(t)}`);
+      ws = new WebSocket(`${proto}://${location.host}${BASE}/ws?token=${encodeURIComponent(t)}`);
       ws.onmessage = (e) => {
         try {
           const { type, payload } = JSON.parse(e.data);

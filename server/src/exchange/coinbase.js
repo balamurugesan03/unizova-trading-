@@ -7,7 +7,7 @@ const productCache = new Map();
 
 async function get(pathname, params = {}) {
   const qs = new URLSearchParams(params).toString();
-  const res = await fetch(`${BASE}${pathname}${qs ? `?${qs}` : ''}`, { headers: { 'User-Agent': 'VelocityX-AI' }, signal: AbortSignal.timeout(10000) });
+  const res = await fetch(`${BASE}${pathname}${qs ? `?${qs}` : ''}`, { headers: { 'User-Agent': 'Unizova-AI' }, signal: AbortSignal.timeout(10000) });
   const j = await res.json().catch(() => null);
   if (!res.ok) throw Object.assign(new Error(`Coinbase: ${j?.message || res.status}`), { status: res.status });
   return j;

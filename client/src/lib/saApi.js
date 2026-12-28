@@ -1,6 +1,7 @@
 // Super Admin API client. Its token is stored separately from the trading session, so both can be signed in
 // at once in the same browser and signing out of one never affects the other.
 import { useCallback, useEffect, useState } from 'react';
+import { BASE } from './base.js';
 
 const TOKEN_KEY = 'nexus.sa.token';
 let token = null;
@@ -21,7 +22,7 @@ async function req(method, url, body) {
   const headers = {};
   if (body) headers['Content-Type'] = 'application/json';
   if (token) headers.Authorization = `Bearer ${token}`;
-  const res = await fetch(`/api/superadmin${url}`, { method, headers, body: body ? JSON.stringify(body) : undefined });
+  const res = await fetch(`${BASE}/api/superadmin${url}`, { method, headers, body: body ? JSON.stringify(body) : undefined });
   const data = await res.json().catch(() => ({}));
   if (res.status === 401 && token && url !== '/auth/login') setSaToken(null);
   if (!res.ok) throw Object.assign(new Error(data.error || `Request failed (${res.status})`), { status: res.status, data });

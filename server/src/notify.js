@@ -36,5 +36,5 @@ export async function notify(userId, { type = 'info', title, body = '', importan
 }
 
 export async function testTelegram(user) {
-  await sendTelegram({ ...user, telegram: { ...user.telegram, enabled: true } }, '<b>VelocityX</b>\nTelegram alerts are connected.');
+  await sendTelegram({ ...user, telegram: { ...user.telegram, enabled: true } }, '<b>Unizova</b>\nTelegram alerts are connected.');
 }

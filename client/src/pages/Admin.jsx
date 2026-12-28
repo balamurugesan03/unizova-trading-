@@ -5,6 +5,7 @@ import { api } from '../lib/api.js';
 import { useApp } from '../lib/AppContext.jsx';
 import { usePoll } from '../lib/hooks.js';
 import { Tabs, Field, Switch, Spinner, Empty, Seg } from '../components/ui.jsx';
+import { asset } from '../lib/base.js';
 import { fmtTime, fmtUsd, fmtCompact, ago, tone } from '../lib/format.js';
 
 function Overview() {
@@ -73,9 +74,9 @@ function Platform() {
           <Field label="Primary colour"><input type="color" value={b.primary} onChange={set('primary')} style={{ width: '100%', height: 38, background: 'none', border: 'none' }} /></Field>
           <Field label="Accent colour"><input type="color" value={b.accent} onChange={set('accent')} style={{ width: '100%', height: 38, background: 'none', border: 'none' }} /></Field>
         </div>
-        <div className="row between"><span className="small">Show “Powered by VelocityX”</span><Switch checked={b.poweredBy} onChange={set('poweredBy')} /></div>
+        <div className="row between"><span className="small">Show “Powered by Unizova”</span><Switch checked={b.poweredBy} onChange={set('poweredBy')} /></div>
         <div className="row" style={{ gap: 12, alignItems: 'center' }}>
-          <img className="brand-img" src="/logo.png" alt={b.appName} />
+          <img className="brand-img" src={asset('logo.png')} alt={b.appName} />
           <div><div className="brand-name">{b.appName}</div><div className="brand-sub">{b.tagline}</div></div>
           <button className="btn primary" style={{ marginLeft: 'auto' }} onClick={save}>Save branding</button>
         </div>

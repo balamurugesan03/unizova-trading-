@@ -1,4 +1,5 @@
 import { Code2, KeyRound, Gauge } from 'lucide-react';
+import { BASE } from '../lib/base.js';
 import { Link } from 'react-router-dom';
 import { useApp } from '../lib/AppContext.jsx';
 
@@ -34,13 +35,13 @@ const ENDPOINTS = [
 
 export default function ApiDocs() {
   const { me } = useApp();
-  const base = `${location.origin}/api/v1`;
+  const base = `${location.origin}${BASE}/api/v1`;
   return (
     <div className="grid g-wide">
       <div className="col" style={{ gap: 18 }}>
         <div className="card">
           <div className="card-head"><span className="card-title"><Code2 size={14} /> Developer API</span></div>
-          <p className="muted small">Automate VelocityX from your own code. Every request authenticates with an API key in the <code>X-API-Key</code> header. Keys are read-only unless created with the <b>trade</b> scope.</p>
+          <p className="muted small">Automate Unizova from your own code. Every request authenticates with an API key in the <code>X-API-Key</code> header. Keys are read-only unless created with the <b>trade</b> scope.</p>
           <div className="code-block">{`curl ${base}/market/tickers?symbols=BTCUSDT \\
   -H "X-API-Key: nx_your_key"
 
@@ -50,7 +51,7 @@ curl -X POST ${base}/ai/analyze \\
           <div className="code-block" style={{ marginTop: 10 }}>{`// Node.js / browser
 const res = await fetch('${base}/ai/analyze', {
   method: 'POST',
-  headers: { 'X-API-Key': process.env.VELOCITYX_KEY, 'Content-Type': 'application/json' },
+  headers: { 'X-API-Key': process.env.UNIZOVA_KEY, 'Content-Type': 'application/json' },
   body: JSON.stringify({ symbol: 'BTCUSDT', interval: '4h' }),
 });
 const signal = await res.json(); // { signal, probability, expectedReturnPct, rr, quality, regime, risk }`}</div>

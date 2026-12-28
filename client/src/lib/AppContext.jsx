@@ -1,17 +1,15 @@
 import { createContext, useContext, useState, useCallback, useEffect } from 'react';
 import { CheckCircle2, AlertTriangle } from 'lucide-react';
 import { api, authEvents, clearUserData, getToken, setToken } from './api.js';
+import { BASE, asset } from './base.js';
 import { fmtMoney, FX_PAIRS, INDEX_FUTURES, isCryptoSymbol } from './format.js';
 import { useLocalState, useServerEvents } from './hooks.js';
 
 const Ctx = createContext(null);
 
-const DEFAULT_BRANDING = { appName: 'VelocityX', tagline: 'Crypto Trading', logoText: 'VX', primary: '#F7931A', accent: '#D9A52E', poweredBy: true };
-// The original stock colours (blue/orange) predate the orange-gold theme: treat them as "use the theme".
-const LEGACY_COLORS = { '#2f8cff': '#F7931A', '#ff9a3c': '#D9A52E' };
+const DEFAULT_BRANDING = { appName: 'Unizova', tagline: 'AI Trading', logoText: 'UZ', primary: '#EC4899', accent: '#A78BFA', poweredBy: true };
 
-function applyBranding(raw) {
-  const b = { ...raw, primary: LEGACY_COLORS[raw.primary?.toLowerCase()] || raw.primary, accent: LEGACY_COLORS[raw.accent?.toLowerCase()] || raw.accent };
+function applyBranding(b) {
   const root = document.documentElement;
   root.style.setProperty('--accent', b.primary);
   root.style.setProperty('--accent-2', b.accent);
@@ -51,7 +49,7 @@ export function AppProvider({ children }) {
   }, []);
 
   useEffect(() => {
-    fetch('/api/branding').then((r) => r.json()).then((b) => { setBranding(b); applyBranding(b); }).catch(() => applyBranding(DEFAULT_BRANDING));
+    fetch(`${BASE}/api/branding`).then((r) => r.json()).then((b) => { setBranding(b); applyBranding(b); }).catch(() => applyBranding(DEFAULT_BRANDING));
     const onChange = () => setAuthed(Boolean(getToken()));
     authEvents.addEventListener('change', onChange);
     return () => authEvents.removeEventListener('change', onChange);
@@ -75,7 +73,7 @@ export function AppProvider({ children }) {
       setMe((m) => (m ? { ...m, unread: (m.unread || 0) + 1 } : m));
       toast(p.title, p.type === 'loss' || p.type === 'warn' ? 'err' : 'ok');
       try {
-        if (document.hidden && 'Notification' in window && Notification.permission === 'granted') new Notification(p.title, { body: p.body, icon: '/icon-192.png' });
+        if (document.hidden && 'Notification' in window && Notification.permission === 'granted') new Notification(p.title, { body: p.body, icon: asset('icon-192.png') });
       } catch { /* notifications unavailable */ }
     }
   });
@@ -97,8 +95,8 @@ export function AppProvider({ children }) {
 
   // Sign-in and sign-out reload the page: every page, hook, poll and socket starts fresh for the new account,
   // so nothing from the previous account (bots, status, chat, mode) can stay in memory.
-  const login = (session) => { clearUserData(); setToken(session.token); window.location.replace('/'); };
-  const logout = () => { setToken(null); window.location.replace('/'); };
+  const login = (session) => { clearUserData(); setToken(session.token); window.location.replace(`${BASE}/`); };
+  const logout = () => { setToken(null); window.location.replace(`${BASE}/`); };
   const user = me?.user;
 
   return (

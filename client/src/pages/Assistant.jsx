@@ -5,6 +5,7 @@ import { streamChat } from '../lib/api.js';
 import { useApp } from '../lib/AppContext.jsx';
 import { useLocalState } from '../lib/hooks.js';
 import { Switch } from '../components/ui.jsx';
+import { asset } from '../lib/base.js';
 import { baseOf } from '../lib/format.js';
 
 const SUGGESTIONS = [
@@ -68,8 +69,8 @@ export default function Assistant() {
       <div className="chat-scroll" ref={scroller}>
         {!messages.length && (
           <div className="empty" style={{ marginTop: '8vh' }}>
-            <img className="brand-img" src="/logo.png" alt="VelocityX" style={{ width: 72, height: 72 }} />
-            <div style={{ fontSize: 22, fontWeight: 800, color: 'var(--text)' }}>Ask <span className="grad-text">VelocityX AI</span> anything</div>
+            <img className="brand-img" src={asset('logo.png')} alt="Unizova" style={{ width: 72, height: 72 }} />
+            <div style={{ fontSize: 22, fontWeight: 800, color: 'var(--text)' }}>Ask <span className="grad-text">Unizova AI</span> anything</div>
             <div className="small">Powered by Claude · sees live indicators, neural-net forecast &amp; sentiment</div>
             <div className="suggest" style={{ justifyContent: 'center', maxWidth: 720, marginTop: 10 }}>
               {SUGGESTIONS.map((s) => <button key={s} onClick={() => send(s)}>{s}</button>)}
@@ -78,7 +79,7 @@ export default function Assistant() {
         )}
         {messages.map((m, i) => (
           <div key={i} className={`msg ${m.role === 'user' ? 'user' : 'ai'}`}>
-            <div className="msg-avatar">{m.role === 'user' ? <User size={16} /> : <img src="/logo.png" alt="" style={{ width: 22, height: 22, objectFit: 'contain' }} />}</div>
+            <div className="msg-avatar">{m.role === 'user' ? <User size={16} /> : <img src={asset('logo.png')} alt="" style={{ width: 22, height: 22, objectFit: 'contain' }} />}</div>
             <div className="msg-body">
               {m.role === 'user' ? m.content : <ReactMarkdown>{m.content}</ReactMarkdown>}
               {m.streaming && <span className="cursor" />}

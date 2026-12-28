@@ -4,7 +4,8 @@ WORKDIR /app/client
 COPY client/package.json client/package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY client/ ./
-RUN npm run build
+ARG BASE_PATH=/aitrading
+RUN BASE_PATH="$BASE_PATH" npm run build
 
 # ---- 2. Install server production dependencies ----
 FROM node:22-alpine AS server-deps

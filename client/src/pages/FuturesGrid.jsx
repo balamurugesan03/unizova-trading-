@@ -77,7 +77,7 @@ function GridDetail({ id }) {
     <div className="col" style={{ gap: 12 }}>
       <div className="card-title small">Bot Preview</div>
       <GridChart symbol={d.symbol} levels={d.levels} trades={d.trades} height={340}
-        range={[d.stopLossPrice > 0 && { price: d.stopLossPrice, color: '#ea3943', title: 'SL' }, d.takeProfitPrice > 0 && { price: d.takeProfitPrice, color: '#16c784', title: 'TP' }, d.position?.liqPrice && { price: d.position.liqPrice, color: '#ff5fa2', title: 'Liq' }].filter(Boolean)} />
+        range={[d.stopLossPrice > 0 && { price: d.stopLossPrice, color: '#EF4444', title: 'SL' }, d.takeProfitPrice > 0 && { price: d.takeProfitPrice, color: '#10B981', title: 'TP' }, d.position?.liqPrice && { price: d.position.liqPrice, color: '#F59E0B', title: 'Liq' }].filter(Boolean)} />
       <div className="card-title small">PNL (USDT) over time</div>
       {pnl.length > 1 ? <EquityChart points={pnl} base={0} label="PNL" /> : <div className="small dim">The PNL chart fills in every 5 minutes while the grid runs.</div>}
     </div>
@@ -322,7 +322,7 @@ export default function FuturesGrid() {
         <div className="card col" style={{ gap: 8 }}>
           <div className="card-head"><span className="card-title"><Grid3x3 size={14} /> Bot Preview · {body.symbol} Perp · {f.grids} grids</span></div>
           <GridChart symbol={body.symbol} levels={levels} height={400}
-            range={[+f.stopLossPrice > 0 && { price: +f.stopLossPrice, color: '#ea3943', title: 'SL' }, +f.takeProfitPrice > 0 && { price: +f.takeProfitPrice, color: '#16c784', title: 'TP' }, plan?.liqPriceFull && { price: plan.liqPriceFull, color: '#ff5fa2', title: 'Liq (full)' }].filter(Boolean)} />
+            range={[+f.stopLossPrice > 0 && { price: +f.stopLossPrice, color: '#EF4444', title: 'SL' }, +f.takeProfitPrice > 0 && { price: +f.takeProfitPrice, color: '#10B981', title: 'TP' }, plan?.liqPriceFull && { price: plan.liqPriceFull, color: '#F59E0B', title: 'Liq (full)' }].filter(Boolean)} />
         </div>
       )}
 

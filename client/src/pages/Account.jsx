@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 import { Crown, UserCircle, KeyRound, ShieldCheck, Link2, Send, Code2, ScrollText, Trash2, PlugZap, Copy } from 'lucide-react';
 import { api, setToken } from '../lib/api.js';
+import { BASE } from '../lib/base.js';
 import { useApp } from '../lib/AppContext.jsx';
 import { usePoll } from '../lib/hooks.js';
 import { Field, Spinner, Switch, Empty, Tabs } from '../components/ui.jsx';
@@ -53,7 +54,7 @@ function TwoFactor() {
   const start = async () => {
     const s = await api.post('/auth/2fa/setup');
     setSetup(s);
-    setQr(await QRCode.toDataURL(s.otpauth, { margin: 1, width: 200, color: { dark: '#06080d', light: '#ffffff' } }));
+    setQr(await QRCode.toDataURL(s.otpauth, { margin: 1, width: 200, color: { dark: '#020617', light: '#ffffff' } }));
   };
   const enable = async () => {
     try { await api.post('/auth/2fa/enable', { code }); setSetup(null); setCode(''); refreshMe(); toast('2FA enabled'); } catch (e) { toast(e.message, 'err'); }
@@ -99,7 +100,7 @@ function ZerodhaCard({ onChange }) {
     const q = new URLSearchParams(location.search);
     if (q.get('zerodha') === 'ok') toast('Zerodha connected - Kite session active until 6:00 AM IST tomorrow');
     if (q.get('zerodha') === 'error') toast(q.get('msg') || 'Zerodha login failed', 'err');
-    if (q.get('zerodha')) history.replaceState(null, '', '/account?tab=connections');
+    if (q.get('zerodha')) history.replaceState(null, '', `${BASE}/account?tab=connections`);
   }, [toast]);
   if (!s?.connected) return null;
   const login = async () => {
@@ -214,7 +215,7 @@ function ApiKeys() {
   return (
     <div className="grid g-wide">
       <div className="card">
-        <div className="card-head"><span className="card-title"><Code2 size={14} /> API keys</span><a className="small" href="/api-docs">Developer docs →</a></div>
+        <div className="card-head"><span className="card-title"><Code2 size={14} /> API keys</span><a className="small" href={`${BASE}/api-docs`}>Developer docs →</a></div>
         {fresh && (
           <div className="alert info" style={{ display: 'flex', flexDirection: 'column', alignItems: 'stretch', marginBottom: 12 }}>
             <b>Copy your new key now - it will not be shown again.</b>

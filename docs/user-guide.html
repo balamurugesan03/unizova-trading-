@@ -2,72 +2,72 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<title>VelocityX — User Guide</title>
+<title>Unizova — User Guide</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <style>
   :root {
-    --ink: #1c1824; --ink-2: #4a4458; --ink-3: #7a7389;
-    --paper: #fffdf8; --cream: #f7f1e3; --line: #e8dfca;
-    --gold: #a87f2e; --gold-2: #c9a24c; --gold-soft: #f6ecd2;
-    --night: #0b0912; --night-2: #17122a; --amethyst: #6d3fd6;
+    --ink: #0f172a; --ink-2: #334155; --ink-3: #64748b;
+    --paper: #ffffff; --cream: #f8fafc; --line: #e2e8f0;
+    --gold: #be185d; --gold-2: #db2777; --gold-soft: #fce7f3;
+    --night: #020617; --night-2: #0f172a; --amethyst: #7c3aed;
     --green: #128a5e; --green-soft: #e3f5ec; --red: #c2304a; --red-soft: #fbe7ea; --blue: #2a64c4; --blue-soft: #e6eefb;
   }
   @page { size: A4; margin: 18mm 16mm 20mm 16mm;
-    @bottom-left { content: "VelocityX · User Guide"; font: 600 8pt Inter, sans-serif; color: #a89f8a; letter-spacing: 0.08em; }
-    @bottom-right { content: "Page " counter(page); font: 600 8pt Inter, sans-serif; color: #a87f2e; }
+    @bottom-left { content: "Unizova · User Guide"; font: 600 8pt Inter, sans-serif; color: #94a3b8; letter-spacing: 0.08em; }
+    @bottom-right { content: "Page " counter(page); font: 600 8pt Inter, sans-serif; color: #be185d; }
   }
   @page cover { margin: 0; @bottom-left { content: none; } @bottom-right { content: none; } }
   @page back { margin: 0; @bottom-left { content: none; } @bottom-right { content: none; } }
   * { box-sizing: border-box; }
   html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   body { margin: 0; font-family: Inter, system-ui, sans-serif; font-size: 10.6pt; line-height: 1.6; color: var(--ink); background: var(--paper); }
-  h1, h2, h3, h4 { font-family: Sora, Inter, sans-serif; letter-spacing: -0.015em; color: var(--night-2); margin: 0; }
+  h1, h2, h3, h4 { font-family: Inter, Inter, sans-serif; letter-spacing: -0.015em; color: var(--night-2); margin: 0; }
   p { margin: 0 0 8px; }
   b { color: var(--night-2); }
   .page-break { break-before: page; }
   .keep { break-inside: avoid; }
 
   /* ---------- Cover ---------- */
-  .cover { page: cover; height: 297mm; width: 210mm; position: relative; overflow: hidden; color: #f5efe3;
-    background: radial-gradient(120mm 90mm at 85% 8%, rgba(109,63,214,0.45), transparent 70%), radial-gradient(110mm 90mm at 5% 95%, rgba(201,162,76,0.30), transparent 70%), linear-gradient(160deg, #15102a 0%, #0b0912 60%, #07060b 100%); }
-  .cover .grid { position: absolute; left: -40%; right: -40%; bottom: -10mm; height: 120mm; background-image: linear-gradient(rgba(217,182,92,0.22) 1px, transparent 1px), linear-gradient(90deg, rgba(217,182,92,0.22) 1px, transparent 1px); background-size: 14mm 14mm; transform: perspective(90mm) rotateX(62deg); transform-origin: 50% 0; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 35%, #000 60%, transparent); }
+  .cover { page: cover; height: 297mm; width: 210mm; position: relative; overflow: hidden; color: #f1f5f9;
+    background: radial-gradient(120mm 90mm at 85% 8%, rgba(124,58,237,0.45), transparent 70%), radial-gradient(110mm 90mm at 5% 95%, rgba(236,72,153,0.30), transparent 70%), linear-gradient(160deg, #0f172a 0%, #020617 60%, #020617 100%); }
+  .cover .grid { position: absolute; left: -40%; right: -40%; bottom: -10mm; height: 120mm; background-image: linear-gradient(rgba(236,72,153,0.22) 1px, transparent 1px), linear-gradient(90deg, rgba(236,72,153,0.22) 1px, transparent 1px); background-size: 14mm 14mm; transform: perspective(90mm) rotateX(62deg); transform-origin: 50% 0; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 35%, #000 60%, transparent); }
   .cover .inner { position: absolute; inset: 0; padding: 26mm 22mm; display: flex; flex-direction: column; }
   .cover .logo { display: flex; align-items: center; gap: 12px; }
-  .cover .logo img { width: 22mm; height: 22mm; object-fit: contain; filter: drop-shadow(0 4px 12px rgba(217,182,92,0.4)); }
-  .cover .logo b { font-family: Sora; font-size: 18pt; letter-spacing: 0.16em; color: transparent; background: linear-gradient(110deg, #c39a43, #f9ecc2 40%, #d9b65c 60%, #a87f2e); -webkit-background-clip: text; background-clip: text; }
-  .cover .logo small { display: block; font-size: 7.5pt; letter-spacing: 0.4em; color: #b8955a; font-weight: 600; }
-  .cover .kicker { margin-top: 48mm; font-size: 9pt; letter-spacing: 0.4em; color: #d9b65c; font-weight: 700; text-transform: uppercase; }
-  .cover h1 { color: #fffaf0; font-size: 44pt; line-height: 1.04; font-weight: 800; letter-spacing: -0.03em; margin-top: 6mm; }
-  .cover h1 span { color: transparent; background: linear-gradient(110deg, #f9ecc2, #d9b65c 50%, #b69bff); -webkit-background-clip: text; background-clip: text; }
-  .cover .lead { max-width: 128mm; margin-top: 8mm; font-size: 12.5pt; color: #d8cfe0; line-height: 1.55; }
+  .cover .logo img { width: 22mm; height: 22mm; object-fit: contain; filter: drop-shadow(0 4px 12px rgba(236,72,153,0.4)); }
+  .cover .logo b { font-family: Inter; font-size: 18pt; letter-spacing: 0.16em; color: transparent; background: linear-gradient(110deg, #ec4899, #fbcfe8 40%, #ec4899 60%, #be185d); -webkit-background-clip: text; background-clip: text; }
+  .cover .logo small { display: block; font-size: 7.5pt; letter-spacing: 0.4em; color: #f9a8d4; font-weight: 600; }
+  .cover .kicker { margin-top: 48mm; font-size: 9pt; letter-spacing: 0.4em; color: #ec4899; font-weight: 700; text-transform: uppercase; }
+  .cover h1 { color: #ffffff; font-size: 44pt; line-height: 1.04; font-weight: 800; letter-spacing: -0.03em; margin-top: 6mm; }
+  .cover h1 span { color: transparent; background: linear-gradient(110deg, #fbcfe8, #ec4899 50%, #a78bfa); -webkit-background-clip: text; background-clip: text; }
+  .cover .lead { max-width: 128mm; margin-top: 8mm; font-size: 12.5pt; color: #cbd5e1; line-height: 1.55; }
   .cover .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10mm; }
-  .cover .chips span { border: 1px solid rgba(217,182,92,0.45); color: #f1dfae; padding: 5px 12px; border-radius: 99px; font-size: 8.5pt; font-weight: 600; background: rgba(217,182,92,0.08); }
-  .cover .foot { margin-top: auto; display: flex; justify-content: space-between; align-items: flex-end; font-size: 8.5pt; color: #a99fb8; border-top: 1px solid rgba(217,182,92,0.25); padding-top: 6mm; position: relative; }
-  .cover .foot b { color: #f1dfae; }
+  .cover .chips span { border: 1px solid rgba(236,72,153,0.45); color: #fbcfe8; padding: 5px 12px; border-radius: 99px; font-size: 8.5pt; font-weight: 600; background: rgba(236,72,153,0.08); }
+  .cover .foot { margin-top: auto; display: flex; justify-content: space-between; align-items: flex-end; font-size: 8.5pt; color: #94a3b8; border-top: 1px solid rgba(236,72,153,0.25); padding-top: 6mm; position: relative; }
+  .cover .foot b { color: #fbcfe8; }
 
   /* ---------- Contents ---------- */
   .toc-title { font-size: 26pt; font-weight: 800; margin-bottom: 4mm; }
   .eyebrow { font-size: 8pt; font-weight: 700; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold); }
   .toc { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; margin-top: 8mm; }
   .toc .item { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
-  .toc .n { font-family: Sora; font-weight: 800; font-size: 16pt; color: var(--gold-2); line-height: 1; min-width: 26px; }
+  .toc .n { font-family: Inter; font-weight: 800; font-size: 16pt; color: var(--gold-2); line-height: 1; min-width: 26px; }
   .toc .t { font-weight: 700; color: var(--night-2); font-size: 10.5pt; }
   .toc .d { font-size: 8.8pt; color: var(--ink-3); line-height: 1.45; }
 
   /* ---------- Chapter opener ---------- */
   .chapter { break-before: page; }
-  .ch-head { position: relative; border-radius: 16px; padding: 12mm 12mm 10mm; margin-bottom: 8mm; color: #f5efe3; overflow: hidden;
-    background: radial-gradient(70mm 50mm at 95% 0%, rgba(109,63,214,0.5), transparent 70%), linear-gradient(150deg, #1b1430, #0b0912); }
-  .ch-head::after { content: ''; position: absolute; left: 12mm; right: 12mm; bottom: 0; height: 2px; background: linear-gradient(90deg, #d9b65c, transparent); }
-  .ch-head .num { font-family: Sora; font-size: 9pt; letter-spacing: 0.35em; color: #d9b65c; font-weight: 700; }
-  .ch-head h2 { color: #fffaf0; font-size: 26pt; font-weight: 800; margin-top: 3mm; }
-  .ch-head p { color: #cfc5da; margin: 3mm 0 0; font-size: 11pt; max-width: 140mm; }
+  .ch-head { position: relative; border-radius: 16px; padding: 12mm 12mm 10mm; margin-bottom: 8mm; color: #f1f5f9; overflow: hidden;
+    background: radial-gradient(70mm 50mm at 95% 0%, rgba(124,58,237,0.5), transparent 70%), linear-gradient(150deg, #0f172a, #020617); }
+  .ch-head::after { content: ''; position: absolute; left: 12mm; right: 12mm; bottom: 0; height: 2px; background: linear-gradient(90deg, #ec4899, transparent); }
+  .ch-head .num { font-family: Inter; font-size: 9pt; letter-spacing: 0.35em; color: #ec4899; font-weight: 700; }
+  .ch-head h2 { color: #ffffff; font-size: 26pt; font-weight: 800; margin-top: 3mm; }
+  .ch-head p { color: #cbd5e1; margin: 3mm 0 0; font-size: 11pt; max-width: 140mm; }
 
   /* ---------- Sections ---------- */
   .sec { margin: 0 0 8mm; }
   .sec > h3 { font-size: 15pt; font-weight: 700; display: flex; align-items: center; gap: 10px; margin-bottom: 3mm; padding-bottom: 2mm; border-bottom: 1px solid var(--line); }
-  .sec > h3 .ic { width: 26px; height: 26px; border-radius: 8px; display: inline-grid; place-items: center; font-size: 12pt; background: linear-gradient(135deg, #f9ecc2, #c9a24c 60%, #8a6424); color: #2a1d06; box-shadow: 0 2px 6px rgba(138,100,36,0.35); flex-shrink: 0; }
+  .sec > h3 .ic { width: 26px; height: 26px; border-radius: 8px; display: inline-grid; place-items: center; font-size: 12pt; background: linear-gradient(135deg, #fbcfe8, #db2777 60%, #9d174d); color: #ffffff; box-shadow: 0 2px 6px rgba(138,100,36,0.35); flex-shrink: 0; }
   h4 { font-size: 11pt; margin: 4mm 0 2mm; color: var(--gold); letter-spacing: 0.02em; }
   .what { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 2mm 0 3mm; }
   .what > div { background: var(--cream); border-radius: 10px; padding: 9px 12px; font-size: 9.8pt; }
@@ -76,9 +76,9 @@
   /* Steps */
   ol.steps { list-style: none; counter-reset: s; padding: 0; margin: 2mm 0 3mm; }
   ol.steps > li { counter-increment: s; position: relative; padding: 7px 10px 7px 44px; margin-bottom: 6px; background: #fff; border: 1px solid var(--line); border-radius: 10px; break-inside: avoid; }
-  ol.steps > li::before { content: counter(s); position: absolute; left: 9px; top: 7px; width: 25px; height: 25px; border-radius: 50%; display: grid; place-items: center; font: 700 10pt Sora; color: #2a1d06; background: linear-gradient(135deg, #f9ecc2, #c9a24c 60%, #8a6424); box-shadow: 0 2px 5px rgba(138,100,36,0.35); }
-  .btn { display: inline-block; padding: 0 7px; border-radius: 5px; font-weight: 700; font-size: 9pt; background: linear-gradient(135deg, #f3dc9c, #c9a24c); color: #2a1d06; border: 1px solid #b08a3a; white-space: nowrap; }
-  .btn.dark { background: #1b1430; color: #f1dfae; border-color: #3a2e55; }
+  ol.steps > li::before { content: counter(s); position: absolute; left: 9px; top: 7px; width: 25px; height: 25px; border-radius: 50%; display: grid; place-items: center; font: 700 10pt Inter; color: #ffffff; background: linear-gradient(135deg, #fbcfe8, #db2777 60%, #9d174d); box-shadow: 0 2px 5px rgba(138,100,36,0.35); }
+  .btn { display: inline-block; padding: 0 7px; border-radius: 5px; font-weight: 700; font-size: 9pt; background: linear-gradient(135deg, #ec4899, #db2777); color: #ffffff; border: 1px solid #be185d; white-space: nowrap; }
+  .btn.dark { background: #0f172a; color: #fbcfe8; border-color: #334155; }
   .btn.red { background: #c2304a; color: #fff; border-color: #9a1f36; }
   .menu { font-weight: 700; color: var(--amethyst); white-space: nowrap; }
 
@@ -93,25 +93,25 @@
 
   /* Tables */
   table { width: 100%; border-collapse: separate; border-spacing: 0; margin: 2mm 0 4mm; font-size: 9.6pt; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; break-inside: avoid; }
-  th { background: #1b1430; color: #f1dfae; text-align: left; padding: 7px 10px; font-size: 8pt; letter-spacing: 0.12em; text-transform: uppercase; }
+  th { background: #0f172a; color: #fbcfe8; text-align: left; padding: 7px 10px; font-size: 8pt; letter-spacing: 0.12em; text-transform: uppercase; }
   td { padding: 7px 10px; border-top: 1px solid var(--line); vertical-align: top; background: #fff; }
-  tr:nth-child(even) td { background: #fcf9f1; }
+  tr:nth-child(even) td { background: #f8fafc; }
 
   /* Mock UI drawings */
-  .mock { border-radius: 12px; background: linear-gradient(160deg, #1b1430, #0b0912); padding: 10px; color: #e9e1f2; font-size: 8.5pt; margin: 3mm 0; break-inside: avoid; box-shadow: 0 6px 18px rgba(20,10,40,0.18); }
-  .mock .bar { display: flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.05); border: 1px solid rgba(217,182,92,0.25); border-radius: 8px; padding: 6px 8px; }
-  .mock .pill { border: 1px solid rgba(217,182,92,0.4); border-radius: 6px; padding: 2px 7px; color: #f1dfae; white-space: nowrap; }
-  .mock .pill.on { background: linear-gradient(135deg, #f3dc9c, #c9a24c); color: #2a1d06; border-color: transparent; font-weight: 700; }
+  .mock { border-radius: 12px; background: linear-gradient(160deg, #0f172a, #020617); padding: 10px; color: #e2e8f0; font-size: 8.5pt; margin: 3mm 0; break-inside: avoid; box-shadow: 0 6px 18px rgba(20,10,40,0.18); }
+  .mock .bar { display: flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.05); border: 1px solid rgba(236,72,153,0.25); border-radius: 8px; padding: 6px 8px; }
+  .mock .pill { border: 1px solid rgba(236,72,153,0.4); border-radius: 6px; padding: 2px 7px; color: #fbcfe8; white-space: nowrap; }
+  .mock .pill.on { background: linear-gradient(135deg, #ec4899, #db2777); color: #ffffff; border-color: transparent; font-weight: 700; }
   .mock .pill.red { background: #c2304a; border-color: #c2304a; color: #fff; font-weight: 700; }
   .mock .sp { flex: 1; }
-  .mock .tag { font-size: 7pt; color: #d9b65c; font-weight: 700; letter-spacing: 0.1em; }
+  .mock .tag { font-size: 7pt; color: #ec4899; font-weight: 700; letter-spacing: 0.1em; }
   .callouts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
   .callouts div { font-size: 8pt; background: rgba(255,255,255,0.04); border-radius: 6px; padding: 5px 7px; }
-  .callouts b { color: #f1dfae; }
+  .callouts b { color: #fbcfe8; }
 
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .card { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: #fff; break-inside: avoid; }
-  .card h5 { margin: 0 0 4px; font: 700 10.5pt Sora; color: var(--night-2); }
+  .card h5 { margin: 0 0 4px; font: 700 10.5pt Inter; color: var(--night-2); }
   .card p { font-size: 9.6pt; margin: 0; color: var(--ink-2); }
   .card.green { border-top: 4px solid var(--green); } .card.red { border-top: 4px solid var(--red); } .card.gold { border-top: 4px solid var(--gold-2); } .card.violet { border-top: 4px solid var(--amethyst); }
   ul.clean { padding-left: 18px; margin: 1mm 0 3mm; } ul.clean li { margin-bottom: 3px; }
@@ -119,15 +119,15 @@
   .check { padding-left: 22px; } .check li::before { content: '☐'; position: absolute; left: -20px; color: var(--gold); font-size: 12pt; line-height: 1.3; }
   .gloss { columns: 2; column-gap: 14px; }
   .gloss div { break-inside: avoid; margin-bottom: 8px; padding: 7px 10px; border-radius: 8px; background: #fff; border: 1px solid var(--line); font-size: 9.4pt; }
-  .gloss b { color: var(--gold); display: block; font-family: Sora; }
+  .gloss b { color: var(--gold); display: block; font-family: Inter; }
 
   /* Back cover */
-  .back { page: back; break-before: page; height: 297mm; width: 210mm; position: relative; color: #e9e1f2; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 30mm;
-    background: radial-gradient(100mm 80mm at 50% 30%, rgba(109,63,214,0.35), transparent 70%), linear-gradient(170deg, #15102a, #07060b); }
-  .back h2 { color: #fffaf0; font-size: 26pt; font-weight: 800; }
-  .back p { max-width: 120mm; color: #cfc5da; font-size: 11pt; }
-  .back .rule { width: 40mm; height: 2px; background: linear-gradient(90deg, transparent, #d9b65c, transparent); margin: 8mm auto; }
-  .back small { color: #8f86a0; font-size: 8pt; max-width: 130mm; line-height: 1.6; }
+  .back { page: back; break-before: page; height: 297mm; width: 210mm; position: relative; color: #e2e8f0; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 30mm;
+    background: radial-gradient(100mm 80mm at 50% 30%, rgba(124,58,237,0.35), transparent 70%), linear-gradient(170deg, #0f172a, #020617); }
+  .back h2 { color: #ffffff; font-size: 26pt; font-weight: 800; }
+  .back p { max-width: 120mm; color: #cbd5e1; font-size: 11pt; }
+  .back .rule { width: 40mm; height: 2px; background: linear-gradient(90deg, transparent, #ec4899, transparent); margin: 8mm auto; }
+  .back small { color: #94a3b8; font-size: 8pt; max-width: 130mm; line-height: 1.6; }
 </style>
 </head>
 <body>
@@ -136,7 +136,7 @@
 <section class="cover">
   <div class="grid"></div>
   <div class="inner">
-    <div class="logo"><img src="../client/public/logo.png" alt="" /><div><b>VELOCITYX</b><small>AI TRADING PLATFORM</small></div></div>
+    <div class="logo"><img src="../client/public/logo.png" alt="" /><div><b>UNIZOVA</b><small>AI TRADING PLATFORM</small></div></div>
     <div class="kicker">Official User Guide</div>
     <h1>Your complete<br/>guide to <span>smart trading</span></h1>
     <p class="lead">Every screen, every button and every feature explained step by step, in simple words. You do not need any trading or computer experience to follow this guide.</p>
@@ -151,7 +151,7 @@
   <h1 class="toc-title">Contents</h1>
   <p style="color:var(--ink-2); max-width:150mm">Read Chapters 1 to 3 first. They take about 15 minutes and keep your money safe. After that, jump to any chapter you need.</p>
   <div class="toc">
-    <div class="item"><div class="n">1</div><div><div class="t">Before You Start</div><div class="d">What VelocityX is, easy words, Paper vs Live, golden safety rules</div></div></div>
+    <div class="item"><div class="n">1</div><div><div class="t">Before You Start</div><div class="d">What Unizova is, easy words, Paper vs Live, golden safety rules</div></div></div>
     <div class="item"><div class="n">2</div><div><div class="t">Getting Started</div><div class="d">Create your account, sign in, tour of the screen, install on phone</div></div></div>
     <div class="item"><div class="n">3</div><div><div class="t">Connect Your Exchange</div><div class="d">Make Binance API keys and connect them safely</div></div></div>
     <div class="item"><div class="n">4</div><div><div class="t">Watch the Market</div><div class="d">Dashboard, Portfolio AI, AI Terminal, AI Scanner, Market Intel</div></div></div>
@@ -170,8 +170,8 @@
   <div class="ch-head"><div class="num">CHAPTER 01</div><h2>Before You Start</h2><p>Five minutes of reading here will save you from the most common and costly mistakes.</p></div>
 
   <div class="sec">
-    <h3><span class="ic">◆</span>What is VelocityX?</h3>
-    <p>VelocityX is a website (and phone app) that helps you <b>buy and sell</b> crypto coins, Indian stocks, forex and options. It has a built-in <b>AI (artificial intelligence)</b> that studies the market every few minutes and tells you whether it is a good time to buy, sell or wait.</p>
+    <h3><span class="ic">◆</span>What is Unizova?</h3>
+    <p>Unizova is a website (and phone app) that helps you <b>buy and sell</b> crypto coins, Indian stocks, forex and options. It has a built-in <b>AI (artificial intelligence)</b> that studies the market every few minutes and tells you whether it is a good time to buy, sell or wait.</p>
     <p>You can trade in two ways:</p>
     <div class="two">
       <div class="card gold"><h5>✋ By yourself</h5><p>You look at the AI's advice and click Buy or Sell yourself in the <span class="menu">AI Terminal</span>.</p></div>
@@ -210,9 +210,9 @@
     <ol class="steps">
       <li><b>Practise first.</b> Use Paper mode for at least 1–2 weeks before using real money.</li>
       <li><b>Only use money you can afford to lose.</b> Trading always has risk. No AI can promise profit.</li>
-      <li><b>Never turn on "Withdrawals"</b> when you make exchange API keys. VelocityX never needs it.</li>
+      <li><b>Never turn on "Withdrawals"</b> when you make exchange API keys. Unizova never needs it.</li>
       <li><b>Never share</b> your password, API secret or 2FA code with anyone — not even support staff.</li>
-      <li><b>Turn on Two-Factor Authentication (2FA)</b> on your VelocityX account and on your exchange.</li>
+      <li><b>Turn on Two-Factor Authentication (2FA)</b> on your Unizova account and on your exchange.</li>
       <li><b>Know the Kill Switch.</b> The red <span class="btn red">Kill Switch</span> button at the top stops everything instantly in an emergency.</li>
     </ol>
   </div>
@@ -225,7 +225,7 @@
   <div class="sec">
     <h3><span class="ic">1</span>Create your account</h3>
     <ol class="steps">
-      <li>Open the VelocityX website link given to you, in Chrome or any browser.</li>
+      <li>Open the Unizova website link given to you, in Chrome or any browser.</li>
       <li>On the sign-in page click <span class="btn dark">New here? Create an account</span>.</li>
       <li>Type a <b>Username</b> and a strong <b>Password</b> (at least 8 letters, mix numbers and symbols).</li>
       <li>Click <span class="btn">Create account</span>. You are now signed in on the <b>Free plan</b>.</li>
@@ -247,7 +247,7 @@
     <p>The screen has 3 parts: the <b>menu on the left</b>, the <b>top bar</b>, and the <b>main area</b> in the middle.</p>
     <div class="mock">
       <div class="tag">TOP BAR</div>
-      <div class="bar" style="margin-top:4px"><b style="color:#fff">Dashboard</b><span style="color:#2fd59b">BTC +2.1%</span><span style="color:#f2546d">ETH −0.4%</span><span class="sp"></span><span class="pill">Binance ▾</span><span class="pill on">Paper</span><span class="pill">Live</span><span class="pill">🔔</span><span class="pill">👤</span><span class="pill red">⛔ Kill Switch</span></div>
+      <div class="bar" style="margin-top:4px"><b style="color:#fff">Dashboard</b><span style="color:#10b981">BTC +2.1%</span><span style="color:#ef4444">ETH −0.4%</span><span class="sp"></span><span class="pill">Binance ▾</span><span class="pill on">Paper</span><span class="pill">Live</span><span class="pill">🔔</span><span class="pill">👤</span><span class="pill red">⛔ Kill Switch</span></div>
       <div class="callouts">
         <div><b>Page name</b> — where you are now</div>
         <div><b>Price strip</b> — live prices of top coins</div>
@@ -275,23 +275,23 @@
       <li>Open the website on your phone in Chrome (Android) or Safari (iPhone).</li>
       <li>Android: tap the <b>Install app</b> button at the top, or Chrome menu ⋮ → <b>Add to Home screen</b>.</li>
       <li>iPhone: tap the Share button → <b>Add to Home Screen</b>.</li>
-      <li>A VelocityX icon appears on your phone. Open it like any normal app.</li>
+      <li>A Unizova icon appears on your phone. Open it like any normal app.</li>
     </ol>
   </div>
 </section>
 
 <!-- ================= CHAPTER 3 ================= -->
 <section class="chapter">
-  <div class="ch-head"><div class="num">CHAPTER 03</div><h2>Connect Your Exchange</h2><p>To trade with real money, VelocityX needs a "key" from your exchange. Each customer uses their own key, so trades happen only in your own account.</p></div>
+  <div class="ch-head"><div class="num">CHAPTER 03</div><h2>Connect Your Exchange</h2><p>To trade with real money, Unizova needs a "key" from your exchange. Each customer uses their own key, so trades happen only in your own account.</p></div>
 
-  <div class="note gold"><b>What is an API key?</b> Think of it as a special door key you give to VelocityX. It can place trades for you, but — if you set it up as shown below — it can <b>never withdraw or move your money out</b>. You make two things: an <b>API Key</b> (like a username) and an <b>API Secret</b> (like a password).</div>
+  <div class="note gold"><b>What is an API key?</b> Think of it as a special door key you give to Unizova. It can place trades for you, but — if you set it up as shown below — it can <b>never withdraw or move your money out</b>. You make two things: an <b>API Key</b> (like a username) and an <b>API Secret</b> (like a password).</div>
 
   <div class="sec">
     <h3><span class="ic">A</span>Make your API key on Binance</h3>
     <ol class="steps">
       <li>Sign in to <b>binance.com</b> (on a computer is easiest). Your Binance account must be verified (KYC).</li>
       <li>Click your <b>profile icon</b> → <b>API Management</b>.</li>
-      <li>Click <b>Create API</b> → choose <b>System generated</b> → give it a name like <i>VelocityX</i>.</li>
+      <li>Click <b>Create API</b> → choose <b>System generated</b> → give it a name like <i>Unizova</i>.</li>
       <li>Finish the security check (email / phone / authenticator code).</li>
       <li>You now see the <b>API Key</b> and <b>Secret Key</b>. <b>Copy both and keep them safe.</b> The Secret is shown only once.</li>
       <li>Click <b>Edit restrictions</b>. Tick <b>Enable Spot &amp; Margin Trading</b>. Make sure <b>Enable Withdrawals is OFF</b>.</li>
@@ -302,7 +302,7 @@
   </div>
 
   <div class="sec">
-    <h3><span class="ic">B</span>Add the key in VelocityX</h3>
+    <h3><span class="ic">B</span>Add the key in Unizova</h3>
     <ol class="steps">
       <li>In the left menu click <span class="menu">Account &amp; Security</span>.</li>
       <li>Open the <b>Exchange connections</b> tab.</li>
@@ -641,7 +641,7 @@
 
   <div class="sec">
     <h3><span class="ic">💼</span>Super Admin — plans &amp; customers</h3>
-    <p>Open <b>/superadmin</b> on your website and sign in with the separate Super Admin username and password (this login cannot trade).</p>
+    <p>Open <b>unizova.com/aitrading/superadmin</b> and sign in with the separate Super Admin username and password (this login cannot trade).</p>
     <h4>Approve a customer's upgrade</h4>
     <ol class="steps">
       <li>Open the <b>Requests</b> tab. Each pending upgrade request is listed.</li>
@@ -711,7 +711,7 @@
       <ul class="check">
         <li>I practised in Paper mode for at least 1–2 weeks</li>
         <li>I ran a Backtest and the result was positive</li>
-        <li>2FA is ON for VelocityX and for my exchange</li>
+        <li>2FA is ON for Unizova and for my exchange</li>
         <li>My API key has Withdrawals turned OFF</li>
         <li>My API key is limited to the server IP</li>
         <li>I set Base risk to 1% or less</li>
@@ -732,15 +732,15 @@
       </ul>
     </div>
   </div>
-  <div class="note warn" style="margin-top:8mm"><b>Risk notice.</b> Trading crypto, stocks, forex and options carries a high level of risk and can result in the loss of some or all of your money. The AI gives probabilities, not promises. Past performance does not guarantee future results. VelocityX does not give financial advice. Please trade responsibly.</div>
+  <div class="note warn" style="margin-top:8mm"><b>Risk notice.</b> Trading crypto, stocks, forex and options carries a high level of risk and can result in the loss of some or all of your money. The AI gives probabilities, not promises. Past performance does not guarantee future results. Unizova does not give financial advice. Please trade responsibly.</div>
 </section>
 
 <section class="back">
-  <img src="../client/public/logo.png" alt="" style="width:26mm;height:26mm;object-fit:contain;filter:drop-shadow(0 6px 16px rgba(217,182,92,0.45))" />
+  <img src="../client/public/logo.png" alt="" style="width:26mm;height:26mm;object-fit:contain;filter:drop-shadow(0 6px 16px rgba(236,72,153,0.45))" />
   <h2 style="margin-top:8mm">Trade smart. Trade safe.</h2>
   <div class="rule"></div>
   <p>Start in Paper mode, let the AI do the hard work, and keep your risk small. Your platform owner is here to help if you get stuck.</p>
-  <small style="margin-top:14mm">VelocityX AI Trading Platform · User Guide Edition 1.0 · November 2026</small>
+  <small style="margin-top:14mm">Unizova AI Trading Platform · User Guide Edition 1.0 · November 2026</small>
 </section>
 
 </body>

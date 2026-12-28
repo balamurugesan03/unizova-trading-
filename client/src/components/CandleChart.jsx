@@ -3,18 +3,18 @@ import { createChart, CrosshairMode, LineStyle } from 'lightweight-charts';
 import { REGIME_STYLE } from './ui.jsx';
 
 const theme = {
-  layout: { background: { color: 'transparent' }, textColor: '#999999', fontFamily: 'JetBrains Mono, monospace', fontSize: 11 },
-  grid: { vertLines: { color: 'rgba(247,147,26,0.06)' }, horzLines: { color: 'rgba(247,147,26,0.06)' } },
+  layout: { background: { color: 'transparent' }, textColor: '#94A3B8', fontFamily: 'JetBrains Mono, monospace', fontSize: 11 },
+  grid: { vertLines: { color: 'rgba(236,72,153,0.06)' }, horzLines: { color: 'rgba(236,72,153,0.06)' } },
   crosshair: { mode: CrosshairMode.Normal },
-  rightPriceScale: { borderColor: 'rgba(247,147,26,0.18)' },
-  timeScale: { borderColor: 'rgba(247,147,26,0.18)', timeVisible: true, secondsVisible: false },
+  rightPriceScale: { borderColor: 'rgba(236,72,153,0.18)' },
+  timeScale: { borderColor: 'rgba(236,72,153,0.18)', timeVisible: true, secondsVisible: false },
 };
 
 const OVERLAY_STYLE = {
-  ema9: { color: '#e8c872', lineWidth: 1 },
+  ema9: { color: '#F472B6', lineWidth: 1 },
   ema21: { color: '#9b7bff', lineWidth: 1 },
   ema50: { color: '#2dd4bf', lineWidth: 1 },
-  ema200: { color: '#ff5fa2', lineWidth: 2 },
+  ema200: { color: '#F59E0B', lineWidth: 2 },
   bbUpper: { color: 'rgba(110,168,255,0.55)', lineWidth: 1, lineStyle: LineStyle.Dashed },
   bbMid: { color: 'rgba(110,168,255,0.3)', lineWidth: 1, lineStyle: LineStyle.Dotted },
   bbLower: { color: 'rgba(110,168,255,0.55)', lineWidth: 1, lineStyle: LineStyle.Dashed },
@@ -32,7 +32,7 @@ export default function CandleChart({ data, show = {}, markers = [], live, heigh
     const c = createChart(box.current, { ...theme, autoSize: true, height });
     chart.current = c;
     series.current.candles = c.addCandlestickSeries({
-      upColor: '#22C55E', downColor: '#E74C3C', borderVisible: false, wickUpColor: '#22C55E', wickDownColor: '#E74C3C',
+      upColor: '#10B981', downColor: '#EF4444', borderVisible: false, wickUpColor: '#10B981', wickDownColor: '#EF4444',
     });
     series.current.volume = c.addHistogramSeries({ priceFormat: { type: 'volume' }, priceScaleId: 'vol', lastValueVisible: false, priceLineVisible: false });
     c.priceScale('vol').applyOptions({ scaleMargins: { top: 0.8, bottom: 0.04 } });
@@ -49,7 +49,7 @@ export default function CandleChart({ data, show = {}, markers = [], live, heigh
     if (!data?.candles?.length) return;
     const { candles, overlays } = data;
     series.current.candles.setData(candles);
-    series.current.volume.setData(candles.map((c) => ({ time: c.time, value: c.volume, color: c.close >= c.open ? 'rgba(22,199,132,0.35)' : 'rgba(234,57,67,0.35)' })));
+    series.current.volume.setData(candles.map((c) => ({ time: c.time, value: c.volume, color: c.close >= c.open ? 'rgba(16,185,129,0.35)' : 'rgba(239,68,68,0.35)' })));
     series.current.regime.setData(show.regime && data.regimes ? candles.map((c2, i) => ({ time: c2.time, value: 1, color: data.regimes[i] ? REGIME_STYLE[data.regimes[i]].color : 'rgba(0,0,0,0)' })) : []);
     Object.keys(OVERLAY_STYLE).forEach((k) => {
       const on = k.startsWith('bb') ? show.bb : show[k];
@@ -68,12 +68,12 @@ export default function CandleChart({ data, show = {}, markers = [], live, heigh
     const add = (price, color, title, style = LineStyle.Dotted) =>
       lines.current.push(s.createPriceLine({ price, color, lineWidth: 1, lineStyle: style, axisLabelVisible: true, title }));
     if (show.levels && data?.levels) {
-      data.levels.supports.forEach((l) => add(l.price, 'rgba(22,199,132,0.6)', `S x${l.touches}`));
-      data.levels.resistances.forEach((l) => add(l.price, 'rgba(234,57,67,0.6)', `R x${l.touches}`));
+      data.levels.supports.forEach((l) => add(l.price, 'rgba(16,185,129,0.6)', `S x${l.touches}`));
+      data.levels.resistances.forEach((l) => add(l.price, 'rgba(239,68,68,0.6)', `R x${l.touches}`));
     }
     if (signalLevels) {
-      add(signalLevels.stopLoss, '#E74C3C', 'AI SL', LineStyle.Dashed);
-      add(signalLevels.takeProfit, '#22C55E', 'AI TP', LineStyle.Dashed);
+      add(signalLevels.stopLoss, '#EF4444', 'AI SL', LineStyle.Dashed);
+      add(signalLevels.takeProfit, '#10B981', 'AI TP', LineStyle.Dashed);
     }
     (priceLines || []).forEach((l) => l.price > 0 && add(l.price, l.color, l.title, l.style ?? LineStyle.Dashed));
   }, [data, show.levels, signalLevels, priceLines]);
@@ -87,7 +87,7 @@ export default function CandleChart({ data, show = {}, markers = [], live, heigh
     const lastTime = data.candles[data.candles.length - 1].time;
     if (live.time < lastTime) return;
     series.current.candles.update(live);
-    series.current.volume.update({ time: live.time, value: live.volume, color: live.close >= live.open ? 'rgba(22,199,132,0.35)' : 'rgba(234,57,67,0.35)' });
+    series.current.volume.update({ time: live.time, value: live.volume, color: live.close >= live.open ? 'rgba(16,185,129,0.35)' : 'rgba(239,68,68,0.35)' });
   }, [live, data]);
 
   return <div ref={box} className="chart-box" style={{ height }} />;
@@ -101,13 +101,13 @@ export function OscillatorChart({ data, kind = 'rsi', height = 150 }) {
     const c = createChart(box.current, { ...theme, autoSize: true, height });
     const { candles, oscillators: o } = data;
     if (kind === 'rsi') {
-      const s = c.addLineSeries({ color: '#b3a1ff', lineWidth: 2, priceLineVisible: false });
+      const s = c.addLineSeries({ color: '#A78BFA', lineWidth: 2, priceLineVisible: false });
       s.setData(toLine(candles, o.rsi));
-      [70, 30].forEach((p) => s.createPriceLine({ price: p, color: p === 70 ? 'rgba(234,57,67,0.5)' : 'rgba(22,199,132,0.5)', lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: false }));
+      [70, 30].forEach((p) => s.createPriceLine({ price: p, color: p === 70 ? 'rgba(239,68,68,0.5)' : 'rgba(16,185,129,0.5)', lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: false }));
     } else {
       const h = c.addHistogramSeries({ priceLineVisible: false });
-      h.setData(candles.map((cd, i) => (o.macdHist[i] == null ? null : { time: cd.time, value: o.macdHist[i], color: o.macdHist[i] >= 0 ? 'rgba(22,199,132,0.6)' : 'rgba(234,57,67,0.6)' })).filter(Boolean));
-      c.addLineSeries({ color: '#e8c872', lineWidth: 1, priceLineVisible: false }).setData(toLine(candles, o.macd));
+      h.setData(candles.map((cd, i) => (o.macdHist[i] == null ? null : { time: cd.time, value: o.macdHist[i], color: o.macdHist[i] >= 0 ? 'rgba(16,185,129,0.6)' : 'rgba(239,68,68,0.6)' })).filter(Boolean));
+      c.addLineSeries({ color: '#F472B6', lineWidth: 1, priceLineVisible: false }).setData(toLine(candles, o.macd));
       c.addLineSeries({ color: '#f5a524', lineWidth: 1, priceLineVisible: false }).setData(toLine(candles, o.macdSignal));
     }
     c.timeScale().fitContent();
@@ -124,12 +124,12 @@ export function EquityChart({ points, height = 300, marker }) {
     const c = createChart(box.current, { ...theme, autoSize: true, height });
     const up = points[points.length - 1].value >= points[0].value;
     const s = c.addAreaSeries({
-      lineColor: up ? '#22C55E' : '#E74C3C', topColor: up ? 'rgba(22,199,132,0.35)' : 'rgba(234,57,67,0.35)', bottomColor: 'rgba(0,0,0,0)', lineWidth: 2,
+      lineColor: up ? '#10B981' : '#EF4444', topColor: up ? 'rgba(16,185,129,0.35)' : 'rgba(239,68,68,0.35)', bottomColor: 'rgba(0,0,0,0)', lineWidth: 2,
     });
     s.setData(points.map((p) => ({ time: p.time, value: p.value })));
     if (marker) {
       const t = points.find((p) => p.time >= marker.time)?.time;
-      if (t) s.setMarkers([{ time: t, position: 'aboveBar', color: '#e8c872', shape: 'arrowDown', text: marker.text }]);
+      if (t) s.setMarkers([{ time: t, position: 'aboveBar', color: '#F472B6', shape: 'arrowDown', text: marker.text }]);
     }
     if (points[0].price) {
       const start = points[0].value;

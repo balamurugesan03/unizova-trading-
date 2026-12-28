@@ -16,6 +16,7 @@ import './styles.css';
   window.addEventListener('scroll', onScroll, { passive: true, capture: true });
 }
 import { AppProvider, useApp } from './lib/AppContext.jsx';
+import { BASE, asset } from './lib/base.js';
 import Layout from './components/Layout.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import Home from './pages/Home.jsx';
@@ -78,7 +79,7 @@ function Gate() {
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    <BrowserRouter>
+    <BrowserRouter basename={BASE || undefined}>
       <Routes>
         {/* Super Admin: its own login and session, separate from the trading app */}
         <Route path="/superadmin/*" element={<SuperAdmin />} />
@@ -90,5 +91,5 @@ ReactDOM.createRoot(document.getElementById('root')).render(
 
 // Installable mobile/desktop app (PWA). Only in production builds so dev hot-reload is not cached.
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+  window.addEventListener('load', () => navigator.serviceWorker.register(asset('sw.js')).catch(() => {}));
 }

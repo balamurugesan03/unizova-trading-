@@ -87,7 +87,7 @@ r.post('/auth/forgot', wrap(async (req, res) => {
   if (telegram) {
     const code = String(crypto.randomInt(0, 1e6)).padStart(6, '0');
     pendingReset = { userId: user._id, codeHash: codeHash(code), expires: Date.now() + RESET_TTL, tries: 0 };
-    await sendTelegram(user, `<b>VelocityX password reset</b>\nYour code: <code>${code}</code>\nValid for 10 minutes. If you did not ask for this, ignore it.`);
+    await sendTelegram(user, `<b>Unizova password reset</b>\nYour code: <code>${code}</code>\nValid for 10 minutes. If you did not ask for this, ignore it.`);
     await audit(user._id, 'auth.reset_requested', {}, req);
   }
   // Same answer either way, so the form does not reveal which usernames exist.

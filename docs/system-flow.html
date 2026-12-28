@@ -2,14 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>VelocityX: System Flow, Modules and Strategies</title>
+<title>Unizova: System Flow, Modules and Strategies</title>
 <style>
   @page { size: A4; margin: 16mm 14mm 18mm; }
   * { box-sizing: border-box; }
   body { font-family: "Segoe UI", Arial, sans-serif; color: #1c2430; font-size: 10.5pt; line-height: 1.5; margin: 0; }
-  h1 { font-size: 26pt; margin: 0 0 6px; color: #0f2747; }
-  h2 { font-size: 16pt; color: #0f2747; border-bottom: 2px solid #2f8cff; padding-bottom: 4px; margin: 26px 0 10px; page-break-after: avoid; }
-  h3 { font-size: 12pt; color: #16406f; margin: 16px 0 6px; page-break-after: avoid; }
+  h1 { font-size: 26pt; margin: 0 0 6px; color: #0f172a; }
+  h2 { font-size: 16pt; color: #0f172a; border-bottom: 2px solid #db2777; padding-bottom: 4px; margin: 26px 0 10px; page-break-after: avoid; }
+  h3 { font-size: 12pt; color: #be185d; margin: 16px 0 6px; page-break-after: avoid; }
   p { margin: 4px 0 8px; }
   .chapter { page-break-before: always; }
   .cover { height: 250mm; display: flex; flex-direction: column; justify-content: center; }
@@ -18,25 +18,25 @@
   .toc li { margin: 3px 0; }
   table { width: 100%; border-collapse: collapse; margin: 6px 0 12px; font-size: 9.5pt; page-break-inside: auto; }
   tr { page-break-inside: avoid; }
-  th { background: #eaf2fd; color: #0f2747; text-align: left; padding: 5px 7px; border: 1px solid #c9d8ec; }
+  th { background: #eaf2fd; color: #0f172a; text-align: left; padding: 5px 7px; border: 1px solid #c9d8ec; }
   td { padding: 5px 7px; border: 1px solid #dbe4ef; vertical-align: top; }
   code { font-family: Consolas, monospace; font-size: 9pt; background: #f2f5f9; padding: 0 3px; border-radius: 3px; }
   .note { background: #fff7e6; border-left: 4px solid #f5a524; padding: 8px 10px; margin: 8px 0; font-size: 9.5pt; page-break-inside: avoid; }
-  .info { background: #eef6ff; border-left: 4px solid #2f8cff; padding: 8px 10px; margin: 8px 0; font-size: 9.5pt; page-break-inside: avoid; }
+  .info { background: #eef6ff; border-left: 4px solid #db2777; padding: 8px 10px; margin: 8px 0; font-size: 9.5pt; page-break-inside: avoid; }
   /* Flow diagrams */
   .flow { display: flex; flex-direction: column; align-items: center; margin: 10px 0 14px; page-break-inside: avoid; }
-  .step { width: 88%; border: 1.5px solid #2f8cff; background: #f5f9ff; border-radius: 8px; padding: 6px 10px; font-size: 9.5pt; }
-  .step b { color: #0f2747; }
-  .step.dec { border-color: #f5a524; background: #fffaf0; }
+  .step { width: 88%; border: 1.5px solid #db2777; background: #f5f9ff; border-radius: 8px; padding: 6px 10px; font-size: 9.5pt; }
+  .step b { color: #0f172a; }
+  .step.dec { border-color: #f5a524; background: #ffffff; }
   .step.end { border-color: #18a058; background: #effaf3; }
   .step.stop { border-color: #d64545; background: #fdf1f1; }
-  .arrow { color: #2f8cff; font-size: 13pt; line-height: 1; margin: 1px 0; }
+  .arrow { color: #db2777; font-size: 13pt; line-height: 1; margin: 1px 0; }
   .row { display: flex; gap: 8px; width: 88%; }
   .row .step { width: auto; flex: 1; }
   .arch { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; page-break-inside: avoid; }
   .box { border: 1.5px solid #9db8dc; border-radius: 8px; padding: 8px; background: #f8fbff; font-size: 9pt; }
-  .box h4 { margin: 0 0 4px; font-size: 10pt; color: #16406f; }
-  .pill { display: inline-block; padding: 0 6px; border-radius: 10px; background: #eaf2fd; color: #16406f; font-size: 8.5pt; margin: 1px; }
+  .box h4 { margin: 0 0 4px; font-size: 10pt; color: #be185d; }
+  .pill { display: inline-block; padding: 0 6px; border-radius: 10px; background: #eaf2fd; color: #be185d; font-size: 8.5pt; margin: 1px; }
   ol, ul { margin: 4px 0 8px; padding-left: 20px; }
   li { margin: 2px 0; }
 </style>
@@ -45,7 +45,7 @@
 
 <!-- ============ COVER ============ -->
 <div class="cover">
-  <h1>VelocityX Trading 3.0</h1>
+  <h1>Unizova Trading 3.0</h1>
   <div class="sub">System flow, modules and strategies: how every part of the AI trading bot runs, from market data to closed trade</div>
   <div class="meta">Technical reference · built from the source code (server/src, client/src)<br>Version date: 29 November 2026</div>
   <div class="info" style="margin-top:30px">
@@ -74,7 +74,7 @@
 <!-- ============ 1. OVERVIEW ============ -->
 <div class="chapter">
 <h2>1. Platform overview and architecture</h2>
-<p>VelocityX is a multi-exchange AI trading platform for crypto (spot and USD-M perpetual futures) and Indian markets through Zerodha: NSE forex (INR currency futures), NSE stocks, NSE index and stock futures, and NIFTY / BANKNIFTY options. It is a MERN-style app: a React (Vite) client, a Node.js / Express server, and MongoDB (or a local JSON file store when no <code>MONGO_URI</code> is set).</p>
+<p>Unizova is a multi-exchange AI trading platform for crypto (spot and USD-M perpetual futures) and Indian markets through Zerodha: NSE forex (INR currency futures), NSE stocks, NSE index and stock futures, and NIFTY / BANKNIFTY options. It is a MERN-style app: a React (Vite) client, a Node.js / Express server, and MongoDB (or a local JSON file store when no <code>MONGO_URI</code> is set).</p>
 
 <div class="arch">
   <div class="box"><h4>Client (React PWA)</h4>Dashboard, Terminal, Bots, Scanner, Backtest, Strategies, Risk, Portfolio, Journal, Learning, Options, Copy, Marketplace, Settings, Admin, Super Admin. Installable on phones.</div>

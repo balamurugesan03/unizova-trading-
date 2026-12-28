@@ -1,4 +1,4 @@
-// Binance USD-M Futures public data (analytics only - VelocityX does not place futures orders).
+// Binance USD-M Futures public data (analytics only - Unizova does not place futures orders).
 import WebSocket from 'ws';
 import { config } from '../config.js';
 import { relayHeaders } from './binance.js';

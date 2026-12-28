@@ -107,5 +107,5 @@ export function verifyTotp(secret, code, window = 1) {
   for (let w = -window; w <= window; w++) if (totp(secret, Date.now() + w * 30000) === c) return true;
   return false;
 }
-export const otpauthUrl = (secret, account, issuer = 'VelocityX Crypto Trading') =>
+export const otpauthUrl = (secret, account, issuer = 'Unizova Trading') =>
   `otpauth://totp/${encodeURIComponent(issuer)}:${encodeURIComponent(account)}?secret=${secret}&issuer=${encodeURIComponent(issuer)}&digits=6&period=30`;

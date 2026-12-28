@@ -4,7 +4,10 @@
 #   3. docker compose --env-file .env.production up -d --build
 services:
   app:
-    build: .
+    build:
+      context: .
+      args:
+        BASE_PATH: ${BASE_PATH:-/aitrading}
     restart: unless-stopped
     env_file: .env.production
     environment:

@@ -65,7 +65,7 @@ export default function Journal() {
                   </div>
                   <div className="col" style={{ gap: 8 }}>
                     <div className="insight small"><b>AI recommendation:</b> {j.recommendation}</div>
-                    {j.aiReview && <div className="ai-reason small"><b className="row" style={{ gap: 6, marginBottom: 4 }}><Sparkles size={13} color="#b3a1ff" /> Claude coach</b>{j.aiReview}</div>}
+                    {j.aiReview && <div className="ai-reason small"><b className="row" style={{ gap: 6, marginBottom: 4 }}><Sparkles size={13} color="#A78BFA" /> Claude coach</b>{j.aiReview}</div>}
                   </div>
                 </div>
               </div>

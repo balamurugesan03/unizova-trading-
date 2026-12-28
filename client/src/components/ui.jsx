@@ -89,14 +89,14 @@ export function ScoreGauge({ score = 0, label, display, color: colorOverride }) 
       <svg viewBox="0 0 200 110" width="100%">
         <defs>
           <linearGradient id="gg" x1="0" x2="1">
-            <stop offset="0" stopColor="#ea3943" />
+            <stop offset="0" stopColor="#EF4444" />
             <stop offset="0.5" stopColor="#f5a524" />
-            <stop offset="1" stopColor="#16c784" />
+            <stop offset="1" stopColor="#10B981" />
           </linearGradient>
         </defs>
-        <path d={`M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}`} stroke="#1c2335" strokeWidth="14" fill="none" strokeLinecap="round" />
+        <path d={`M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}`} stroke="#1E293B" strokeWidth="14" fill="none" strokeLinecap="round" />
         <path d={`M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}`} stroke="url(#gg)" strokeWidth="14" fill="none" strokeLinecap="round" opacity="0.85" />
-        <circle cx={x} cy={y} r="9" fill="#06080d" stroke={color} strokeWidth="4" />
+        <circle cx={x} cy={y} r="9" fill="#020617" stroke={color} strokeWidth="4" />
       </svg>
       <div className="gauge-value">
         <b style={{ color }}>{display ?? (score > 0 ? `+${score}` : score)}</b>
@@ -119,24 +119,24 @@ export function ScoreBar({ value = 0 }) {
 export function FearGreed({ data }) {
   if (!data) return <div className="skeleton" style={{ height: 120 }} />;
   const v = data.value;
-  const color = v < 25 ? '#ea3943' : v < 45 ? '#f5864a' : v < 55 ? '#f5a524' : v < 75 ? '#9bd33a' : '#16c784';
+  const color = v < 25 ? '#EF4444' : v < 45 ? '#f5864a' : v < 55 ? '#f5a524' : v < 75 ? '#9bd33a' : '#10B981';
   return <ScoreGauge score={Math.round((v - 50) * 2)} display={v} label={data.label} color={color} />;
 }
 
 export const REGIME_STYLE = {
-  BULL_TREND: { label: 'Bull Trend', color: '#16c784' },
-  BEAR_TREND: { label: 'Bear Trend', color: '#ea3943' },
-  SIDEWAYS: { label: 'Sideways', color: '#8792ab' },
+  BULL_TREND: { label: 'Bull Trend', color: '#10B981' },
+  BEAR_TREND: { label: 'Bear Trend', color: '#EF4444' },
+  SIDEWAYS: { label: 'Sideways', color: '#94A3B8' },
   HIGH_VOLATILITY: { label: 'High Volatility', color: '#f5a524' },
   LOW_VOLATILITY: { label: 'Low Volatility', color: '#3987e5' },
-  BREAKOUT: { label: 'Breakout', color: '#e8c872' },
+  BREAKOUT: { label: 'Breakout', color: '#a78bfa' },
   BREAKDOWN: { label: 'Breakdown', color: '#d55181' },
   PANIC: { label: 'Panic', color: '#b4141e' },
 };
 const regimeKey = (r) => (REGIME_STYLE[r] ? r : Object.keys(REGIME_STYLE).find((k) => REGIME_STYLE[k].label === r));
 
 export function RegimeChip({ regime }) {
-  const st = REGIME_STYLE[regimeKey(regime)] || { label: regime || '—', color: '#8792ab' };
+  const st = REGIME_STYLE[regimeKey(regime)] || { label: regime || '—', color: '#94A3B8' };
   return <span className="regime-chip"><i style={{ background: st.color }} />{st.label}</span>;
 }
 
@@ -178,7 +178,7 @@ export function Donut({ items, size = 180, centerLabel, centerValue }) {
   return (
     <div className="row wrap" style={{ gap: 20, alignItems: 'center' }}>
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label="Allocation">
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#1c2335" strokeWidth="22" />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#1E293B" strokeWidth="22" />
         {items.map((it) => {
           const len = (it.value / total) * c;
           const seg = (
@@ -244,7 +244,7 @@ export function Histogram({ bins, zeroAt = 0, unit = '%' }) {
   return (
     <div className="hist">
       {bins.map((b, k) => (
-        <div key={k} style={{ height: `${(b.count / max) * 100}%`, background: b.from < zeroAt ? 'rgba(234,57,67,0.75)' : 'rgba(0,229,192,0.75)' }}
+        <div key={k} style={{ height: `${(b.count / max) * 100}%`, background: b.from < zeroAt ? 'rgba(239,68,68,0.75)' : 'rgba(16,185,129,0.75)' }}
           title={`${b.from}${unit} … : ${b.count} runs`} />
       ))}
     </div>

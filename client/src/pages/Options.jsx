@@ -154,7 +154,7 @@ function ChainAndBuilder({ meta, onTraded }) {
               <tbody>{chain.rows.map((r) => (
                 <tr key={r.strike} style={r.strike === chain.atmStrike ? { background: 'var(--accent-glow)' } : undefined}>
                   {cell(r.call, 'CE', r.strike)}
-                  <td className="bold mono" style={{ textAlign: 'center', background: r.strike < chain.spot ? 'rgba(22,199,132,0.05)' : undefined }}>{r.strike}</td>
+                  <td className="bold mono" style={{ textAlign: 'center', background: r.strike < chain.spot ? 'rgba(16,185,129,0.05)' : undefined }}>{r.strike}</td>
                   {cell(r.put, 'PE', r.strike)}
                 </tr>
               ))}</tbody>

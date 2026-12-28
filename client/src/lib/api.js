@@ -1,3 +1,5 @@
+import { BASE } from './base.js';
+
 const TOKEN_KEY = 'nexus.token';
 let token = null;
 try { token = localStorage.getItem(TOKEN_KEY); } catch { /* storage unavailable */ }
@@ -9,7 +11,6 @@ export const getToken = () => token;
 export function clearUserData() {
   try {
     Object.keys(localStorage).filter((k) => k.startsWith('nexus.') && k !== 'nexus.sa.token').forEach((k) => localStorage.removeItem(k));
-    sessionStorage.clear();
   } catch { /* storage unavailable */ }
 }
 
@@ -27,7 +28,7 @@ async function req(method, url, body) {
   const headers = {};
   if (body) headers['Content-Type'] = 'application/json';
   if (token) headers.Authorization = `Bearer ${token}`;
-  const res = await fetch(`/api${url}`, { method, headers, body: body ? JSON.stringify(body) : undefined });
+  const res = await fetch(`${BASE}/api${url}`, { method, headers, body: body ? JSON.stringify(body) : undefined });
   const data = await res.json().catch(() => ({}));
   if (res.status === 401 && token && !url.startsWith('/auth/login')) {
     setToken(null);
@@ -47,7 +48,7 @@ export const api = {
 
 // Streams the AI assistant reply (Server-Sent Events over a POST).
 export async function streamChat(body, { onText, onError }) {
-  const res = await fetch('/api/ai/chat', {
+  const res = await fetch(`${BASE}/api/ai/chat`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
     body: JSON.stringify(body),

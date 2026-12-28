@@ -32,7 +32,7 @@ const decode = (s) => s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').replace(/<[
 
 async function fetchFeed({ source, url }) {
   try {
-    const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 VelocityX-AI' }, signal: AbortSignal.timeout(8000) });
+    const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 Unizova-AI' }, signal: AbortSignal.timeout(8000) });
     const xml = await res.text();
     return [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].slice(0, 25).map((m) => {
       const tag = (t) => decode(m[1].match(new RegExp(`<${t}[^>]*>([\\s\\S]*?)<\\/${t}>`))?.[1] || '');
@@ -120,7 +120,7 @@ const CRYPTO_MOVERS = /(CPI|PCE|FOMC|Federal Funds|Fed Chair|Powell|Non-Farm|NFP
 export async function getCalendar() {
   if (Date.now() - calCache.at < 60 * 60 * 1000 && calCache.events.length) return calCache.events;
   try {
-    const res = await fetch('https://nfs.faireconomy.media/ff_calendar_thisweek.json', { headers: { 'User-Agent': 'Mozilla/5.0 VelocityX-AI' }, signal: AbortSignal.timeout(8000) });
+    const res = await fetch('https://nfs.faireconomy.media/ff_calendar_thisweek.json', { headers: { 'User-Agent': 'Mozilla/5.0 Unizova-AI' }, signal: AbortSignal.timeout(8000) });
     const rows = await res.json();
     const events = rows
       .filter((e) => ['High', 'Medium'].includes(e.impact) && ['USD', 'EUR', 'CNY', 'JPY', 'GBP'].includes(e.country))
