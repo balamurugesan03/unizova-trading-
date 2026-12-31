@@ -97,7 +97,7 @@ export default function Auth() {
   const [need2fa, setNeed2fa] = useState(false);
   const [forgot, setForgot] = useState(false);
   const [signup, setSignup] = useState(false);
-  const [signupAllowed, setSignupAllowed] = useState(false);
+  const [signupAllowed, setSignupAllowed] = useState(true); // hidden only when the server says sign-up is off
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [status, setStatus] = useState('idle'); // idle | busy | error | granted
@@ -116,7 +116,7 @@ export default function Auth() {
   };
   const switchMode = (toSignup) => { setErr(''); setNeed2fa(false); setSignup(toSignup); };
 
-  useEffect(() => { api.get('/auth/options').then((o) => setSignupAllowed(Boolean(o?.signup))).catch(() => {}); }, []);
+  useEffect(() => { api.get('/auth/options').then((o) => setSignupAllowed(o?.signup !== false)).catch(() => {}); }, []);
 
   const submit = async (e) => {
     e.preventDefault();
